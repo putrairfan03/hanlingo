@@ -6,7 +6,7 @@ A modern, interactive, beginner-friendly Mandarin Chinese learning web applicati
 
 - **Modern Editorial Ink & Jade Aesthetic** — Warm Rice Paper light mode, Deep Ink dark mode, Vermilion Seal Red & Jade Green accents, and toggleable Pinyin tone color-coding.
 - **Mascot Companion (`小乐`)** — Place your animated mascot at `public/Motion_Self.gif` to bring the Dashboard hero showcase, sidebar buddy, and live speaking indicator pill to life.
-- **Expressive & Soulful Audio Engine (`zh-CN`)** — Automatic neural Mandarin voice ranking, `0.74x` soulful default speed (`0.50x–1.00x`), natural breathing pauses at Chinese punctuation, and a Voice & Pace Studio popover.
+- **Soulful Boy Voice Actor (`小乐 · Yunxia Neural`)** — 449 pre-generated studio neural Mandarin boy voice clips (`public/audio/`) at a balanced, warm, not-too-fast / not-too-slow pace, with pitch-preserving speed control (`0.65x–1.15x`) and automatic male-voice browser fallback.
 - **7 Interactive Modules:**
   - **Dashboard** with Daily Goal ring, HSK 1 & 2 mastery bars, Word of the Day, and an interactive **Daily 5-Minute Mix**.
   - **Vocabulary Explorer** across 10 HSK 3.0 topic clusters with instant Hanzi/pinyin/English search, Normal & Slow audio, and learned tracking.

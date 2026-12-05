@@ -1,8 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Volume2, Sparkles, SlidersHorizontal, Play, Square, Check } from 'lucide-react';
+import { Sparkles, SlidersHorizontal, Play, Square, Check } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
-import { RankedVoice, speechEngine } from '../../utils/speechEngine';
+import { RankedVoice, speechEngine, STUDIO_BOY_VOICE_URI } from '../../utils/speechEngine';
 import { WARM_VOICE_TEST_SENTENCE } from '../../data/mascotPhrases';
 
 interface VoiceStudioPopoverProps {
@@ -59,6 +59,8 @@ export const VoiceStudioPopover: React.FC<VoiceStudioPopoverProps> = ({ open, on
     }
   };
 
+  const selectedVoiceValue = state.audioPrefs.voiceURI || STUDIO_BOY_VOICE_URI;
+
   return (
     <AnimatePresence>
       {open && (
@@ -80,46 +82,41 @@ export const VoiceStudioPopover: React.FC<VoiceStudioPopoverProps> = ({ open, on
                   Voice &amp; Pace Studio
                 </h3>
                 <p className="text-[11px] text-[#57534E] dark:text-[#A8A29E]">
-                  Expressive &amp; soulful Mandarin speech
+                  Soulful boy voice actor · 小乐 (Yunxia)
                 </p>
               </div>
             </div>
             <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[#2A7B6F]/10 text-[#2A7B6F] dark:text-[#34D399]">
-              zh-CN
+              Boy Actor
             </span>
           </div>
 
           {/* Voice Selector */}
           <div className="mb-4">
             <label className="block text-xs font-semibold text-[#57534E] dark:text-[#A8A29E] mb-1.5">
-              Mandarin Voice (Neural-Ranked)
+              Mandarin Voice Actor
             </label>
             <select
-              value={state.audioPrefs.voiceURI}
+              value={selectedVoiceValue}
               onChange={(e) => updateAudioPrefs({ voiceURI: e.target.value })}
               className="w-full rounded-xl border border-[#E7E2D8] dark:border-[#2E2E38] bg-[#FAF7F2] dark:bg-[#141418] px-3 py-2 text-xs font-medium text-[#1C1917] dark:text-[#F5F2EB] focus:outline-none focus:ring-2 focus:ring-[#2A7B6F]/40"
             >
-              <option value="">
-                Auto Best Neural Voice{voices[0] ? ` — ${voices[0].label}` : ''}
+              <option value={STUDIO_BOY_VOICE_URI}>
+                ★ 小乐 · Soulful Boy Voice Actor (Studio Neural)
               </option>
               {voices.map((v) => (
                 <option key={v.voice.voiceURI} value={v.voice.voiceURI}>
-                  {v.label}
+                  Browser: {v.label}
                 </option>
               ))}
             </select>
-            {voices.length === 0 && (
-              <p className="mt-1.5 text-[11px] text-[#D99B26]">
-                System voices will load automatically when supported by your browser.
-              </p>
-            )}
           </div>
 
           {/* Reading Speed Slider */}
           <div className="mb-4">
             <div className="flex items-center justify-between mb-1.5">
               <label className="text-xs font-semibold text-[#57534E] dark:text-[#A8A29E]">
-                Reading Speed
+                Speaking Pace
               </label>
               <span className="text-xs font-bold tabular-nums text-[#D6453A] dark:text-[#F87171]">
                 {state.audioPrefs.rate.toFixed(2)}x
@@ -127,23 +124,23 @@ export const VoiceStudioPopover: React.FC<VoiceStudioPopoverProps> = ({ open, on
             </div>
             <input
               type="range"
-              min={0.5}
-              max={1.0}
-              step={0.02}
+              min={0.65}
+              max={1.15}
+              step={0.05}
               value={state.audioPrefs.rate}
               onChange={(e) => updateAudioPrefs({ rate: parseFloat(e.target.value) })}
               className="w-full accent-[#D6453A] cursor-pointer"
             />
             <div className="flex justify-between text-[10px] text-[#78716C] dark:text-[#A8A29E] mt-0.5">
-              <span>0.50x Gentle</span>
+              <span>0.65x Gentle</span>
               <button
                 type="button"
-                onClick={() => updateAudioPrefs({ rate: 0.74 })}
+                onClick={() => updateAudioPrefs({ rate: 0.95 })}
                 className="underline decoration-dotted hover:text-[#D6453A] cursor-pointer"
               >
-                0.74x Soulful Default
+                0.95x Balanced Default
               </button>
-              <span>1.00x Natural</span>
+              <span>1.15x Brisk</span>
             </div>
           </div>
 
@@ -160,7 +157,7 @@ export const VoiceStudioPopover: React.FC<VoiceStudioPopoverProps> = ({ open, on
                   Soulful Storytelling Pacing
                 </div>
                 <p className="text-[11px] text-[#57534E] dark:text-[#A8A29E] leading-relaxed mt-0.5">
-                  Natural breathing pauses (270–480ms) at Chinese punctuation with warm pitch inflection.
+                  Warm breathing pauses between story paragraphs for calm, natural Mandarin flow.
                 </p>
               </div>
             </div>
@@ -181,7 +178,7 @@ export const VoiceStudioPopover: React.FC<VoiceStudioPopoverProps> = ({ open, on
             </div>
           </button>
 
-          {/* Test Warm Sample Button */}
+          {/* Test Soulful Boy Voice Button */}
           <button
             type="button"
             onClick={handleTest}
@@ -195,7 +192,7 @@ export const VoiceStudioPopover: React.FC<VoiceStudioPopoverProps> = ({ open, on
             ) : (
               <>
                 <Play className="w-3.5 h-3.5 fill-current" />
-                Test Warm Sample Sentence
+                Test Soulful Boy Voice
               </>
             )}
           </button>

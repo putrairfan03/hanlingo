@@ -1,8 +1,9 @@
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import { AudioPreferences, HskFilter, QuizRecord, UserState } from '../types/mandarin';
-import { speechEngine, SpeechStatus } from '../utils/speechEngine';
+import { speechEngine, SpeechStatus, STUDIO_BOY_VOICE_URI } from '../utils/speechEngine';
 
 const STORAGE_KEY = 'hanlingo_state_v1';
+const VOICE_MIGRATION_KEY = 'hanlingo_boy_voice_v2';
 
 function getTodayISO(): string {
   const now = new Date();
@@ -39,8 +40,8 @@ const DEFAULT_STATE: UserState = {
   toneColorsEnabled: true,
   darkMode: false,
   audioPrefs: {
-    voiceURI: '',
-    rate: 0.74,
+    voiceURI: STUDIO_BOY_VOICE_URI,
+    rate: 0.95,
     soulfulMode: true,
   },
 };
@@ -65,16 +66,24 @@ function loadInitialState(): UserState {
       }
     }
 
+    // One-time upgrade so returning visitors automatically switch from the old female TTS to the new Soulful Boy Voice Actor
+    const migrated = localStorage.getItem(VOICE_MIGRATION_KEY) === '1';
+    let audioPrefs: AudioPreferences = {
+      ...DEFAULT_STATE.audioPrefs,
+      ...(parsed.audioPrefs ?? {}),
+    };
+    if (!migrated) {
+      audioPrefs = { ...DEFAULT_STATE.audioPrefs };
+      localStorage.setItem(VOICE_MIGRATION_KEY, '1');
+    }
+
     return {
       ...DEFAULT_STATE,
       ...parsed,
       dailyXp,
       streak,
       lastActiveDate: today,
-      audioPrefs: {
-        ...DEFAULT_STATE.audioPrefs,
-        ...(parsed.audioPrefs ?? {}),
-      },
+      audioPrefs,
     };
   } catch {
     return DEFAULT_STATE;
