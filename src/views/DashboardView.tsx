@@ -22,6 +22,7 @@ import { MascotImage } from '../components/common/MascotImage';
 import { TonePinyin } from '../components/common/TonePinyin';
 import { DailyMixModal } from '../components/common/DailyMixModal';
 import { AchievementsCard } from '../components/common/AchievementsCard';
+import { QuickLookupStrip } from '../components/common/QuickLookupStrip';
 import { HSK_LEVELS, HSK_LEVEL_META } from '../utils/hskMeta';
 
 interface DashboardViewProps {
@@ -338,6 +339,9 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ onNavigate }) => {
           </div>
         </div>
       </section>
+
+      {/* INSTANT DICTIONARY & ANY-HANZI STROKE GUIDE */}
+      <QuickLookupStrip />
 
       {/* WORD OF THE DAY CARD */}
       <section className="rounded-3xl border border-[#E7E2D8] dark:border-[#2E2E38] bg-white dark:bg-[#1E1E24] p-6 shadow-xs">

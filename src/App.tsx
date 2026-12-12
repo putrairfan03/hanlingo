@@ -1,11 +1,12 @@
 import React, { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { AppProvider } from './context/AppContext';
+import { AppProvider, useApp } from './context/AppContext';
 import { AppView } from './types/mandarin';
 import { Sidebar } from './components/layout/Sidebar';
 import { MobileNav } from './components/layout/MobileNav';
 import { TopBar } from './components/layout/TopBar';
 import { SpeakingIndicatorPill } from './components/audio/SpeakingIndicatorPill';
+import { QuickLookupDrawer } from './components/common/QuickLookupDrawer';
 import { DashboardView } from './views/DashboardView';
 import { VocabView } from './views/VocabView';
 import { FlashcardsView } from './views/FlashcardsView';
@@ -15,6 +16,7 @@ import { WritingStudioView } from './views/WritingStudioView';
 import { GamesHubView } from './views/GamesHubView';
 
 const AppShell: React.FC = () => {
+  const { quickDrawer, closeQuickDrawer } = useApp();
   const [activeView, setActiveView] = useState<AppView>('dashboard');
 
   const renderView = () => {
@@ -65,6 +67,15 @@ const AppShell: React.FC = () => {
 
       {/* Live Speaking Companion Pill */}
       <SpeakingIndicatorPill />
+
+      {/* Global Instant Dictionary & Any-Hanzi Stroke Guide Drawer */}
+      <QuickLookupDrawer
+        open={quickDrawer.open}
+        initialTab={quickDrawer.tab}
+        initialQuery={quickDrawer.query}
+        initialHanzi={quickDrawer.hanzi}
+        onClose={closeQuickDrawer}
+      />
     </div>
   );
 };

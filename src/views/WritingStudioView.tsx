@@ -7,14 +7,17 @@ import {
   Play,
   Repeat,
   RotateCcw,
+  Search,
   Sparkles,
   Star,
   Volume2,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { MUST_WRITE_CHARACTERS } from '../data/vocabulary';
+import { MustWriteChar } from '../types/mandarin';
 import { speechEngine } from '../utils/speechEngine';
 import { formatHskLabel, getHskBadgeClass } from '../utils/hskMeta';
+import { useOfficialHskLexicon } from '../utils/hskLexicon';
 import { TonePinyin } from '../components/common/TonePinyin';
 
 type WritingMode = 'watch' | 'trace' | 'quiz';
@@ -30,9 +33,13 @@ export const WritingStudioView: React.FC = () => {
     [state.hskFilter]
   );
 
-  const [selectedChar, setSelectedChar] = useState(
+  const [selectedChar, setSelectedChar] = useState<MustWriteChar>(
     () => visibleChars[0] ?? MUST_WRITE_CHARACTERS[0]
   );
+  const [customInput, setCustomInput] = useState('');
+  const [customChars, setCustomChars] = useState<string[]>([]);
+  const [isCustomChar, setIsCustomChar] = useState(false);
+  const { words: lexiconWords } = useOfficialHskLexicon(customInput.trim().length > 0 || isCustomChar);
   const [mode, setMode] = useState<WritingMode>('watch');
   const [mistakes, setMistakes] = useState(0);
   const [strokeProgress, setStrokeProgress] = useState<{ done: number; total: number } | null>(null);
@@ -42,12 +49,31 @@ export const WritingStudioView: React.FC = () => {
   const containerRef = useRef<HTMLDivElement>(null);
   const writerRef = useRef<HanziWriter | null>(null);
 
-  // Keep selectedChar valid if HSK filter changes
+  const selectAnyChar = (ch: string) => {
+    const preset = MUST_WRITE_CHARACTERS.find((c) => c.char === ch);
+    if (preset) {
+      setIsCustomChar(false);
+      setSelectedChar(preset);
+      return;
+    }
+    const dictHit = lexiconWords.find((w) => w.hanzi === ch);
+    setIsCustomChar(true);
+    setSelectedChar({
+      char: ch,
+      pinyin: dictHit?.pinyin ?? '',
+      meaning: dictHit?.meaning ?? 'Custom character stroke tutorial',
+      hskLevel: dictHit?.hskLevel ?? 1,
+      radicalHint: 'Custom typed Hanzi · Watch stroke animation or trace over the Tian Zi Ge grid',
+    });
+  };
+
+  // Keep selectedChar valid if HSK filter changes (unless user typed a custom Hanzi)
   useEffect(() => {
+    if (isCustomChar) return;
     if (!visibleChars.some((c) => c.char === selectedChar.char) && visibleChars[0]) {
       setSelectedChar(visibleChars[0]);
     }
-  }, [visibleChars, selectedChar.char]);
+  }, [visibleChars, selectedChar.char, isCustomChar]);
 
   const startMode = (writer: HanziWriter, targetMode: WritingMode, charStr: string) => {
     setMistakes(0);
@@ -197,6 +223,69 @@ export const WritingStudioView: React.FC = () => {
             {state.writingMasteredChars.length} / {MUST_WRITE_CHARACTERS.length} Mastered
           </span>
         </div>
+      </div>
+
+      {/* Type Any Hanzi Tutorial Bar */}
+      <div className="rounded-3xl border border-[#E7E2D8] dark:border-[#2E2E38] bg-white dark:bg-[#1E1E24] p-4 sm:p-5 shadow-xs space-y-3">
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            const matches = Array.from(new Set(customInput.match(/[\u4e00-\u9fff]/g) ?? []));
+            if (matches.length > 0) {
+              setCustomChars(matches);
+              selectAnyChar(matches[0]);
+              setMode('watch');
+            }
+          }}
+          className="flex flex-col sm:flex-row gap-2.5"
+        >
+          <div className="relative flex-1">
+            <Search className="w-4 h-4 text-[#2A7B6F] absolute left-3.5 top-1/2 -translate-y-1/2" />
+            <input
+              type="text"
+              value={customInput}
+              onChange={(e) => {
+                const val = e.target.value;
+                setCustomInput(val);
+                const matches = Array.from(new Set(val.match(/[\u4e00-\u9fff]/g) ?? []));
+                setCustomChars(matches);
+                if (matches.length > 0) {
+                  selectAnyChar(matches[0]);
+                }
+              }}
+              placeholder="Type ANY Chinese character or word (e.g. 龙, 梦想, 咖啡) for a live stroke-order tutorial..."
+              className="w-full pl-10 pr-4 py-2.5 rounded-2xl border border-[#E7E2D8] dark:border-[#2E2E38] bg-[#FAF7F2] dark:bg-[#141418] font-hanzi text-sm text-[#1C1917] dark:text-[#F5F2EB] placeholder:font-sans placeholder:text-[#A8A29E] focus:outline-none focus:ring-2 focus:ring-[#2A7B6F]/35"
+            />
+          </div>
+          <button
+            type="submit"
+            className="shrink-0 inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-2xl bg-[#2A7B6F] hover:bg-[#1F6056] text-white text-xs font-bold transition-colors cursor-pointer"
+          >
+            <PenTool className="w-3.5 h-3.5" /> Load Stroke Tutorial
+          </button>
+        </form>
+
+        {customChars.length > 1 && (
+          <div className="flex flex-wrap items-center gap-1.5">
+            <span className="text-[11px] font-bold text-[#57534E] dark:text-[#A8A29E] mr-1">
+              Practice each character:
+            </span>
+            {customChars.map((ch) => (
+              <button
+                key={ch}
+                type="button"
+                onClick={() => selectAnyChar(ch)}
+                className={`px-3 py-1 rounded-xl font-hanzi text-base font-bold border transition-all cursor-pointer ${
+                  selectedChar.char === ch
+                    ? 'border-[#D6453A] bg-[#D6453A] text-white'
+                    : 'border-[#E7E2D8] dark:border-[#2E2E38] bg-[#FAF7F2] dark:bg-[#141418] text-[#1C1917] dark:text-[#F5F2EB]'
+                }`}
+              >
+                {ch}
+              </button>
+            ))}
+          </div>
+        )}
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
@@ -422,7 +511,10 @@ export const WritingStudioView: React.FC = () => {
                 <button
                   key={item.char}
                   type="button"
-                  onClick={() => setSelectedChar(item)}
+                  onClick={() => {
+                    setIsCustomChar(false);
+                    setSelectedChar(item);
+                  }}
                   className={`relative p-2.5 rounded-2xl border text-center transition-all cursor-pointer ${
                     active
                       ? 'border-[#D6453A] bg-[#D6453A]/10 shadow-xs'

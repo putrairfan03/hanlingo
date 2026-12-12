@@ -21,6 +21,7 @@ import { FILL_BLANK_ITEMS } from '../data/sentences';
 import { generateToneDistractors } from '../utils/toneParser';
 import { speechEngine } from '../utils/speechEngine';
 import { TonePinyin } from '../components/common/TonePinyin';
+import { QuickLookupStrip } from '../components/common/QuickLookupStrip';
 
 type QuizMode = 'meaning' | 'listening' | 'tone' | 'fillblank';
 
@@ -239,7 +240,7 @@ export const QuizView: React.FC = () => {
       id: 'fillblank',
       title: 'Fill-in-the-Blank',
       zh: '选词填空',
-      desc: 'Complete natural HSK 1–2 sentences using contextual vocabulary.',
+      desc: 'Complete natural HSK 1–9 sentences using contextual vocabulary.',
       icon: TextCursorInput,
       accent: 'text-[#2563EB] bg-[#2563EB]/10 dark:text-[#60A5FA]',
     },
@@ -260,6 +261,8 @@ export const QuizView: React.FC = () => {
             Choose a quiz mode below. Missed words are automatically queued in your Weak Words deck.
           </p>
         </div>
+
+        <QuickLookupStrip compact />
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {modeCards.map((c) => {

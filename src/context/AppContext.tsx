@@ -108,6 +108,15 @@ interface AppContextValue {
   toggleToneColors: () => void;
   toggleDarkMode: () => void;
   updateAudioPrefs: (partial: Partial<AudioPreferences>) => void;
+  quickDrawer: {
+    open: boolean;
+    tab: 'dictionary' | 'hanzi';
+    query: string;
+    hanzi: string;
+  };
+  openDictionary: (initialQuery?: string) => void;
+  openHanziGuide: (initialHanzi?: string) => void;
+  closeQuickDrawer: () => void;
 }
 
 const AppContext = createContext<AppContextValue | null>(null);
@@ -119,6 +128,39 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     currentText: '',
     activeParagraphIndex: null,
   });
+  const [quickDrawer, setQuickDrawer] = useState<{
+    open: boolean;
+    tab: 'dictionary' | 'hanzi';
+    query: string;
+    hanzi: string;
+  }>({
+    open: false,
+    tab: 'dictionary',
+    query: '',
+    hanzi: '学',
+  });
+
+  const openDictionary = useCallback((initialQuery = '') => {
+    setQuickDrawer((prev) => ({
+      ...prev,
+      open: true,
+      tab: 'dictionary',
+      query: initialQuery,
+    }));
+  }, []);
+
+  const openHanziGuide = useCallback((initialHanzi = '学') => {
+    setQuickDrawer((prev) => ({
+      ...prev,
+      open: true,
+      tab: 'hanzi',
+      hanzi: initialHanzi,
+    }));
+  }, []);
+
+  const closeQuickDrawer = useCallback(() => {
+    setQuickDrawer((prev) => ({ ...prev, open: false }));
+  }, []);
 
   // Sync dark mode class on <html>
   useEffect(() => {
@@ -335,6 +377,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         toggleToneColors,
         toggleDarkMode,
         updateAudioPrefs,
+        quickDrawer,
+        openDictionary,
+        openHanziGuide,
+        closeQuickDrawer,
       }}
     >
       {children}

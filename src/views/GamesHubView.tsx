@@ -22,6 +22,7 @@ import { SENTENCE_PUZZLES } from '../data/sentences';
 import { VocabWord } from '../types/mandarin';
 import { speechEngine } from '../utils/speechEngine';
 import { TonePinyin } from '../components/common/TonePinyin';
+import { QuickLookupStrip } from '../components/common/QuickLookupStrip';
 
 type MiniGame = null | 'memory' | 'sentence' | 'falling' | 'sprint';
 
@@ -939,6 +940,8 @@ export const GamesHubView: React.FC = () => {
           Reinforce Hanzi recognition, grammar word order, and reading speed through playful challenges.
         </p>
       </div>
+
+      <QuickLookupStrip compact />
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
         {games.map((g) => {

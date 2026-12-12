@@ -6,6 +6,7 @@ import {
   CheckCircle2,
   Clock,
   Languages,
+  PenTool,
   Play,
   Snail,
   Sparkles,
@@ -19,9 +20,10 @@ import { GradedStory, StoryToken } from '../types/mandarin';
 import { speechEngine } from '../utils/speechEngine';
 import { formatHskLabel, getHskBadgeClass } from '../utils/hskMeta';
 import { TonePinyin } from '../components/common/TonePinyin';
+import { QuickLookupStrip } from '../components/common/QuickLookupStrip';
 
 export const StoriesView: React.FC = () => {
-  const { state, speechStatus, markStoryCompleted } = useApp();
+  const { state, speechStatus, markStoryCompleted, openHanziGuide } = useApp();
   const [activeStory, setActiveStory] = useState<GradedStory | null>(null);
   const [showRuby, setShowRuby] = useState(true);
   const [showEnglish, setShowEnglish] = useState(false);
@@ -83,6 +85,8 @@ export const StoriesView: React.FC = () => {
             {GRADED_STORIES.length} authentic HSK 3.0 (Levels 1–9) graded stories &amp; essays with tap-to-define popovers and soulful narration.
           </p>
         </div>
+
+        <QuickLookupStrip compact />
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {visibleStories.map((story) => {
@@ -355,6 +359,15 @@ export const StoriesView: React.FC = () => {
                 </p>
               </div>
               <div className="flex items-center gap-1">
+                <button
+                  type="button"
+                  onClick={() => openHanziGuide(selectedToken.hanzi)}
+                  className="p-2 rounded-xl bg-[#2A7B6F]/10 text-[#2A7B6F] dark:text-[#34D399] hover:bg-[#2A7B6F] hover:text-white transition-colors cursor-pointer"
+                  aria-label="Practice writing this word"
+                  title="Stroke tutorial for this word"
+                >
+                  <PenTool className="w-4 h-4" />
+                </button>
                 <button
                   type="button"
                   onClick={() => speechEngine.speak(selectedToken.hanzi)}

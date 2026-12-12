@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Flame, Moon, Palette, Sparkles, Sun, Volume2 } from 'lucide-react';
+import { BookOpen, Flame, Moon, Palette, PenTool, Sparkles, Sun, Volume2 } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import { HskFilter } from '../../types/mandarin';
 import { VoiceStudioPopover } from '../audio/VoiceStudioPopover';
@@ -16,7 +16,15 @@ const HSK_OPTIONS: Array<{ value: HskFilter; label: string; shortLabel: string }
 ];
 
 export const TopBar: React.FC = () => {
-  const { state, speechStatus, setHskFilter, toggleToneColors, toggleDarkMode } = useApp();
+  const {
+    state,
+    speechStatus,
+    setHskFilter,
+    toggleToneColors,
+    toggleDarkMode,
+    openDictionary,
+    openHanziGuide,
+  } = useApp();
   const [voiceOpen, setVoiceOpen] = useState(false);
 
   return (
@@ -61,7 +69,29 @@ export const TopBar: React.FC = () => {
         </div>
 
         {/* Right: Controls & Gamification Status */}
-        <div className="flex items-center gap-1.5 sm:gap-2.5">
+        <div className="flex items-center gap-1.5 sm:gap-2">
+          {/* Quick Dictionary Button */}
+          <button
+            type="button"
+            onClick={() => openDictionary()}
+            title="Instant Mandarin Dictionary (Hanzi or Pinyin)"
+            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-[#E7E2D8] dark:border-[#2E2E38] bg-white dark:bg-[#1E1E24] text-[#D6453A] dark:text-[#F87171] hover:border-[#D6453A]/60 text-xs font-bold transition-all cursor-pointer"
+          >
+            <BookOpen className="w-3.5 h-3.5" />
+            <span className="hidden xl:inline">Dict</span>
+          </button>
+
+          {/* Quick Any-Hanzi Stroke Guide Button */}
+          <button
+            type="button"
+            onClick={() => openHanziGuide()}
+            title="Type any Hanzi for stroke-order tutorial"
+            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-[#E7E2D8] dark:border-[#2E2E38] bg-white dark:bg-[#1E1E24] text-[#2A7B6F] dark:text-[#34D399] hover:border-[#2A7B6F]/60 text-xs font-bold transition-all cursor-pointer"
+          >
+            <PenTool className="w-3.5 h-3.5" />
+            <span className="hidden xl:inline">Write</span>
+          </button>
+
           {/* Voice & Pace Studio Popover Trigger */}
           <div className="relative">
             <button
