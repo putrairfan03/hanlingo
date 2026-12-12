@@ -14,6 +14,7 @@ import {
 import { useApp } from '../context/AppContext';
 import { MUST_WRITE_CHARACTERS } from '../data/vocabulary';
 import { speechEngine } from '../utils/speechEngine';
+import { getHskBadgeClass } from '../utils/hskMeta';
 import { TonePinyin } from '../components/common/TonePinyin';
 
 type WritingMode = 'watch' | 'trace' | 'quiz';
@@ -183,7 +184,7 @@ export const WritingStudioView: React.FC = () => {
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
         <div>
           <div className="text-xs font-bold uppercase tracking-wider text-[#2A7B6F] dark:text-[#34D399]">
-            Official HSK 1–2 Must-Write Characters
+            Official HSK 1–6 Must-Write Characters
           </div>
           <h1 className="text-2xl sm:text-3xl font-extrabold text-[#1C1917] dark:text-[#F5F2EB] mt-0.5">
             Hanzi Writing Studio <span className="font-display font-normal text-[#D6453A]">田字格</span>
@@ -218,7 +219,11 @@ export const WritingStudioView: React.FC = () => {
               <div>
                 <div className="flex items-center gap-2">
                   <TonePinyin pinyin={selectedChar.pinyin} className="text-xl font-bold" />
-                  <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-[#D6453A]/12 text-[#D6453A] dark:text-[#F87171]">
+                  <span
+                    className={`text-[10px] font-extrabold px-2 py-0.5 rounded-full ${getHskBadgeClass(
+                      selectedChar.hskLevel
+                    )}`}
+                  >
                     HSK {selectedChar.hskLevel}
                   </span>
                 </div>
@@ -402,7 +407,7 @@ export const WritingStudioView: React.FC = () => {
         <div className="lg:col-span-5 rounded-3xl border border-[#E7E2D8] dark:border-[#2E2E38] bg-white dark:bg-[#1E1E24] p-5 shadow-xs space-y-4">
           <div className="flex items-center justify-between">
             <h2 className="text-sm font-extrabold text-[#1C1917] dark:text-[#F5F2EB]">
-              HSK 1–2 Must-Write Characters
+              HSK 1–6 Must-Write Characters
             </h2>
             <span className="text-[11px] font-semibold text-[#57534E] dark:text-[#A8A29E]">
               {visibleChars.length} chars

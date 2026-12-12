@@ -1,6 +1,7 @@
 import { FillBlankItem, SentencePuzzle } from '../types/mandarin';
+import { FILL_BLANK_ITEMS_ADVANCED, SENTENCE_PUZZLES_ADVANCED } from './sentencesAdvanced';
 
-export const SENTENCE_PUZZLES: SentencePuzzle[] = [
+const SENTENCE_PUZZLES_BASE: SentencePuzzle[] = [
   {
     id: 'sp-1',
     hskLevel: 1,
@@ -83,7 +84,12 @@ export const SENTENCE_PUZZLES: SentencePuzzle[] = [
   },
 ];
 
-export const FILL_BLANK_ITEMS: FillBlankItem[] = [
+export const SENTENCE_PUZZLES: SentencePuzzle[] = [
+  ...SENTENCE_PUZZLES_BASE,
+  ...SENTENCE_PUZZLES_ADVANCED,
+];
+
+const FILL_BLANK_ITEMS_BASE: FillBlankItem[] = [
   {
     id: 'fb-1',
     hskLevel: 1,
@@ -224,4 +230,9 @@ export const FILL_BLANK_ITEMS: FillBlankItem[] = [
     answer: '但是',
     options: ['但是', '因为', '所以', '比'],
   },
+];
+
+export const FILL_BLANK_ITEMS: FillBlankItem[] = [
+  ...FILL_BLANK_ITEMS_BASE,
+  ...FILL_BLANK_ITEMS_ADVANCED,
 ];

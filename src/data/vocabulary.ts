@@ -1,4 +1,5 @@
 import { MustWriteChar, VocabTopic, VocabWord } from '../types/mandarin';
+import { MUST_WRITE_ADVANCED, VOCABULARY_ADVANCED } from './vocabularyAdvanced';
 
 export const VOCAB_TOPICS: VocabTopic[] = [
   'Greetings & Basics',
@@ -11,9 +12,14 @@ export const VOCAB_TOPICS: VocabTopic[] = [
   'Time & Numbers',
   'Actions & Verbs',
   'Grammar & Particles',
+  'Work & Career',
+  'Culture & History',
+  'Society & Economy',
+  'Science & Environment',
+  'Idioms & Rhetoric',
 ];
 
-export const VOCABULARY: VocabWord[] = [
+const VOCABULARY_BASE: VocabWord[] = [
   // ========================
   // 1. GREETINGS & BASICS
   // ========================
@@ -1808,8 +1814,10 @@ export const VOCABULARY: VocabWord[] = [
   },
 ];
 
-// Official HSK 1–2 Must-Write Characters curated for the Hanzi Writing Studio
-export const MUST_WRITE_CHARACTERS: MustWriteChar[] = [
+export const VOCABULARY: VocabWord[] = [...VOCABULARY_BASE, ...VOCABULARY_ADVANCED];
+
+// Official HSK 1–6 Must-Write Characters curated for the Hanzi Writing Studio
+const MUST_WRITE_BASE: MustWriteChar[] = [
   { char: '人', pinyin: 'rén', meaning: 'person', hskLevel: 1, radicalHint: '2 strokes · Pictograph of a standing person' },
   { char: '口', pinyin: 'kǒu', meaning: 'mouth', hskLevel: 1, radicalHint: '3 strokes · Open square representing a mouth' },
   { char: '大', pinyin: 'dà', meaning: 'big; large', hskLevel: 1, radicalHint: '3 strokes · Person stretching arms wide' },
@@ -1846,4 +1854,9 @@ export const MUST_WRITE_CHARACTERS: MustWriteChar[] = [
   { char: '朋', pinyin: 'péng', meaning: 'friend', hskLevel: 2, radicalHint: '8 strokes · Two moons (月) side by side' },
   { char: '友', pinyin: 'yǒu', meaning: 'companion', hskLevel: 2, radicalHint: '4 strokes · Two hands reaching together' },
   { char: '高', pinyin: 'gāo', meaning: 'tall; high', hskLevel: 2, radicalHint: '10 strokes · Tall pavilion with a roof and gate' },
+];
+
+export const MUST_WRITE_CHARACTERS: MustWriteChar[] = [
+  ...MUST_WRITE_BASE,
+  ...MUST_WRITE_ADVANCED,
 ];

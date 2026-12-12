@@ -660,7 +660,7 @@ export const GamesHubView: React.FC = () => {
       id: 'sentence',
       title: 'Sentence Builder',
       zh: '连词成句',
-      desc: 'Tap and arrange scrambled Mandarin word tiles into natural HSK 1–2 sentences and hear them aloud.',
+      desc: 'Tap and arrange scrambled Mandarin word tiles into natural HSK 1–6 sentences and hear them aloud.',
       badge: '+15 XP per sentence',
       icon: Puzzle,
       accent: 'text-[#2A7B6F] bg-[#2A7B6F]/10 dark:text-[#34D399]',

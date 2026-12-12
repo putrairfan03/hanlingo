@@ -15,6 +15,7 @@ import { useApp } from '../context/AppContext';
 import { GRADED_STORIES } from '../data/stories';
 import { GradedStory, StoryToken } from '../types/mandarin';
 import { speechEngine } from '../utils/speechEngine';
+import { getHskBadgeClass } from '../utils/hskMeta';
 import { TonePinyin } from '../components/common/TonePinyin';
 
 export const StoriesView: React.FC = () => {
@@ -77,7 +78,7 @@ export const StoriesView: React.FC = () => {
             Graded Short Stories <span className="font-display font-normal text-[#D6453A]">分级故事</span>
           </h1>
           <p className="text-sm text-[#57534E] dark:text-[#A8A29E] mt-1">
-            6 authentic HSK 1 &amp; HSK 2 everyday stories with tap-to-define popovers and soulful narration.
+            {GRADED_STORIES.length} authentic HSK 1–6 graded stories &amp; essays with tap-to-define popovers and soulful narration.
           </p>
         </div>
 
@@ -95,11 +96,9 @@ export const StoriesView: React.FC = () => {
                 <div>
                   <div className="flex items-center justify-between gap-2 mb-3">
                     <span
-                      className={`text-[10px] font-extrabold px-2.5 py-0.5 rounded-full ${
-                        story.hskLevel === 1
-                          ? 'bg-[#D6453A]/12 text-[#D6453A] dark:text-[#F87171]'
-                          : 'bg-[#2A7B6F]/12 text-[#2A7B6F] dark:text-[#34D399]'
-                      }`}
+                      className={`text-[10px] font-extrabold px-2.5 py-0.5 rounded-full ${getHskBadgeClass(
+                        story.hskLevel
+                      )}`}
                     >
                       HSK {story.hskLevel}
                     </span>
@@ -208,11 +207,9 @@ export const StoriesView: React.FC = () => {
       <article className="rounded-3xl border border-[#E7E2D8] dark:border-[#2E2E38] bg-white dark:bg-[#1E1E24] p-6 sm:p-9 shadow-xs space-y-6">
         <header className="border-b border-[#EFEAE1] dark:border-[#2A2A34] pb-5">
           <span
-            className={`inline-block text-[10px] font-extrabold px-2.5 py-0.5 rounded-full mb-2 ${
-              activeStory.hskLevel === 1
-                ? 'bg-[#D6453A]/12 text-[#D6453A] dark:text-[#F87171]'
-                : 'bg-[#2A7B6F]/12 text-[#2A7B6F] dark:text-[#34D399]'
-            }`}
+            className={`inline-block text-[10px] font-extrabold px-2.5 py-0.5 rounded-full mb-2 ${getHskBadgeClass(
+              activeStory.hskLevel
+            )}`}
           >
             HSK {activeStory.hskLevel} · {activeStory.topic}
           </span>

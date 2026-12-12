@@ -127,7 +127,7 @@ export const QuizView: React.FC = () => {
       const fbPool = FILL_BLANK_ITEMS.filter((item) =>
         state.hskFilter === 'all' ? true : item.hskLevel === state.hskFilter
       );
-      const source = fbPool.length >= ROUND_SIZE ? fbPool : FILL_BLANK_ITEMS;
+      const source = fbPool.length > 0 ? fbPool : FILL_BLANK_ITEMS;
       const slice = [...source].sort(() => Math.random() - 0.5).slice(0, ROUND_SIZE);
       for (const item of slice) {
         const opts = [...item.options]

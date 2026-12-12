@@ -4,6 +4,7 @@ import { useApp } from '../context/AppContext';
 import { VOCABULARY, VOCAB_TOPICS } from '../data/vocabulary';
 import { VocabTopic } from '../types/mandarin';
 import { speechEngine } from '../utils/speechEngine';
+import { getHskBadgeClass } from '../utils/hskMeta';
 import { TonePinyin } from '../components/common/TonePinyin';
 
 type StatusFilter = 'all' | 'learned' | 'unlearned';
@@ -159,11 +160,9 @@ export const VocabView: React.FC = () => {
                   <div className="flex items-center justify-between gap-2 mb-3">
                     <div className="flex items-center gap-1.5">
                       <span
-                        className={`text-[10px] font-extrabold px-2 py-0.5 rounded-full ${
-                          word.hskLevel === 1
-                            ? 'bg-[#D6453A]/12 text-[#D6453A] dark:text-[#F87171]'
-                            : 'bg-[#2A7B6F]/12 text-[#2A7B6F] dark:text-[#34D399]'
-                        }`}
+                        className={`text-[10px] font-extrabold px-2 py-0.5 rounded-full ${getHskBadgeClass(
+                          word.hskLevel
+                        )}`}
                       >
                         HSK {word.hskLevel}
                       </span>
@@ -172,7 +171,7 @@ export const VocabView: React.FC = () => {
                       </span>
                       {word.isMustWrite && (
                         <span
-                          title="HSK 1–2 Must-Write Character"
+                          title="HSK 1–6 Must-Write Character"
                           className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#D99B26]/15 text-[#B4780E] dark:text-[#FBBF24]"
                         >
                           ✎ Write

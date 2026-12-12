@@ -1,4 +1,6 @@
-export type HskFilter = 'all' | 1 | 2;
+export type HskLevel = 1 | 2 | 3 | 4 | 5 | 6;
+
+export type HskFilter = 'all' | HskLevel;
 
 export type AppView =
   | 'dashboard'
@@ -19,7 +21,12 @@ export type VocabTopic =
   | 'Body & Health'
   | 'Time & Numbers'
   | 'Actions & Verbs'
-  | 'Grammar & Particles';
+  | 'Grammar & Particles'
+  | 'Work & Career'
+  | 'Culture & History'
+  | 'Society & Economy'
+  | 'Science & Environment'
+  | 'Idioms & Rhetoric';
 
 export interface VocabWord {
   id: string;
@@ -28,7 +35,7 @@ export interface VocabWord {
   pinyinPlain: string;
   meaning: string;
   partOfSpeech: string;
-  hskLevel: 1 | 2;
+  hskLevel: HskLevel;
   topic: VocabTopic;
   isMustWrite: boolean;
   example: {
@@ -42,7 +49,7 @@ export interface MustWriteChar {
   char: string;
   pinyin: string;
   meaning: string;
-  hskLevel: 1 | 2;
+  hskLevel: HskLevel;
   radicalHint: string;
 }
 
@@ -72,7 +79,7 @@ export interface GradedStory {
   title: string;
   titlePinyin: string;
   titleEnglish: string;
-  hskLevel: 1 | 2;
+  hskLevel: HskLevel;
   topic: string;
   readTimeMin: number;
   summary: string;
@@ -82,7 +89,7 @@ export interface GradedStory {
 
 export interface SentencePuzzle {
   id: string;
-  hskLevel: 1 | 2;
+  hskLevel: HskLevel;
   english: string;
   pinyin: string;
   tiles: string[];
@@ -91,7 +98,7 @@ export interface SentencePuzzle {
 
 export interface FillBlankItem {
   id: string;
-  hskLevel: 1 | 2;
+  hskLevel: HskLevel;
   before: string;
   after: string;
   pinyin: string;

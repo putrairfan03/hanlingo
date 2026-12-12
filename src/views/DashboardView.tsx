@@ -21,13 +21,14 @@ import { speechEngine } from '../utils/speechEngine';
 import { MascotImage } from '../components/common/MascotImage';
 import { TonePinyin } from '../components/common/TonePinyin';
 import { DailyMixModal } from '../components/common/DailyMixModal';
+import { HSK_LEVELS, HSK_LEVEL_META } from '../utils/hskMeta';
 
 interface DashboardViewProps {
   onNavigate: (view: AppView) => void;
 }
 
 export const DashboardView: React.FC<DashboardViewProps> = ({ onNavigate }) => {
-  const { state } = useApp();
+  const { state, setHskFilter } = useApp();
   const [phraseIndex, setPhraseIndex] = useState(0);
   const [bounceKey, setBounceKey] = useState(0);
   const [mixOpen, setMixOpen] = useState(false);
@@ -39,14 +40,19 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ onNavigate }) => {
     return VOCABULARY[daySeed % VOCABULARY.length];
   }, []);
 
-  const hsk1Words = useMemo(() => VOCABULARY.filter((w) => w.hskLevel === 1), []);
-  const hsk2Words = useMemo(() => VOCABULARY.filter((w) => w.hskLevel === 2), []);
-
-  const hsk1Learned = hsk1Words.filter((w) => state.learnedWordIds.includes(w.id)).length;
-  const hsk2Learned = hsk2Words.filter((w) => state.learnedWordIds.includes(w.id)).length;
-
-  const hsk1Pct = Math.round((hsk1Learned / Math.max(1, hsk1Words.length)) * 100);
-  const hsk2Pct = Math.round((hsk2Learned / Math.max(1, hsk2Words.length)) * 100);
+  const hskStats = useMemo(() => {
+    return HSK_LEVELS.map((level) => {
+      const words = VOCABULARY.filter((w) => w.hskLevel === level);
+      const learned = words.filter((w) => state.learnedWordIds.includes(w.id)).length;
+      const pct = Math.round((learned / Math.max(1, words.length)) * 100);
+      return {
+        meta: HSK_LEVEL_META[level],
+        total: words.length,
+        learned,
+        pct,
+      };
+    });
+  }, [state.learnedWordIds]);
 
   const dailyPct = Math.min(100, Math.round((state.dailyXp / state.dailyGoalXp) * 100));
   const ringRadius = 32;
@@ -75,7 +81,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ onNavigate }) => {
       id: 'vocab',
       title: 'Vocabulary Explorer',
       zh: '核心词汇',
-      desc: 'Browse 10 practical HSK 3.0 topic clusters with tone colors & slow audio.',
+      desc: 'Browse 15 practical HSK 1–6 topic clusters with tone colors & slow audio.',
       stat: `${state.learnedWordIds.length}/${VOCABULARY.length} learned`,
       accent: 'text-[#D6453A] bg-[#D6453A]/10 dark:text-[#F87171]',
       icon: BookOpen,
@@ -111,7 +117,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ onNavigate }) => {
       id: 'writing',
       title: 'Hanzi Writing Studio',
       zh: '田字格练字',
-      desc: 'Master HSK 1–2 stroke order over a traditional Tian Zi Ge grid.',
+      desc: 'Master HSK 1–6 stroke order over a traditional Tian Zi Ge grid.',
       stat: `${state.writingMasteredChars.length}/${MUST_WRITE_CHARACTERS.length} ★ mastered`,
       accent: 'text-[#D6453A] bg-[#D6453A]/10 dark:text-[#F87171]',
       icon: PenTool,
@@ -202,7 +208,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ onNavigate }) => {
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
                 <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#2A7B6F]/10 text-[#2A7B6F] dark:text-[#34D399] text-[11px] font-bold mb-2">
-                  Official HSK 3.0 Syllabus · 2025/2026
+                  Complete HSK 1–6 Curriculum · A1 to C2 Mastery
                 </div>
                 <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#1C1917] dark:text-[#F5F2EB]">
                   Welcome to <span className="text-[#D6453A] dark:text-[#F87171]">HànLingo</span>{' '}
@@ -211,7 +217,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ onNavigate }) => {
                   </span>
                 </h1>
                 <p className="text-sm text-[#57534E] dark:text-[#A8A29E] mt-1">
-                  Master HSK 1 (300 words), HSK 2 (500 cumulative), and essential Hanzi at a warm, calm pace.
+                  Progress from HSK 1 basics all the way to HSK 6 idioms, graded essays, and essential Hanzi strokes.
                 </p>
               </div>
 
@@ -261,41 +267,43 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ onNavigate }) => {
               </div>
             </div>
 
-            {/* HSK 1 & HSK 2 Mastery Bars */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div className="p-3.5 rounded-2xl bg-[#FAF7F2] dark:bg-[#141418] border border-[#E7E2D8] dark:border-[#2E2E38]">
-                <div className="flex items-center justify-between text-xs mb-1.5">
-                  <span className="font-bold text-[#1C1917] dark:text-[#F5F2EB]">
-                    HSK 1 Mastery
-                  </span>
-                  <span className="font-bold tabular-nums text-[#D6453A] dark:text-[#F87171]">
-                    {hsk1Learned}/{hsk1Words.length} ({hsk1Pct}%)
-                  </span>
-                </div>
-                <div className="h-2 rounded-full bg-[#E7E2D8] dark:bg-[#2A2A34] overflow-hidden">
-                  <div
-                    className="h-full rounded-full bg-[#D6453A] transition-all duration-500"
-                    style={{ width: `${hsk1Pct}%` }}
-                  />
-                </div>
-              </div>
-
-              <div className="p-3.5 rounded-2xl bg-[#FAF7F2] dark:bg-[#141418] border border-[#E7E2D8] dark:border-[#2E2E38]">
-                <div className="flex items-center justify-between text-xs mb-1.5">
-                  <span className="font-bold text-[#1C1917] dark:text-[#F5F2EB]">
-                    HSK 2 Mastery
-                  </span>
-                  <span className="font-bold tabular-nums text-[#2A7B6F] dark:text-[#34D399]">
-                    {hsk2Learned}/{hsk2Words.length} ({hsk2Pct}%)
-                  </span>
-                </div>
-                <div className="h-2 rounded-full bg-[#E7E2D8] dark:bg-[#2A2A34] overflow-hidden">
-                  <div
-                    className="h-full rounded-full bg-[#2A7B6F] transition-all duration-500"
-                    style={{ width: `${hsk2Pct}%` }}
-                  />
-                </div>
-              </div>
+            {/* HSK 1–6 Mastery Bars (click any level to filter & explore) */}
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+              {hskStats.map(({ meta, learned, total, pct }) => {
+                const isSelected = state.hskFilter === meta.level;
+                return (
+                  <button
+                    key={meta.level}
+                    type="button"
+                    onClick={() => {
+                      setHskFilter(meta.level);
+                      onNavigate('vocab');
+                    }}
+                    className={`text-left p-3 rounded-2xl border transition-all cursor-pointer ${
+                      isSelected
+                        ? 'bg-white dark:bg-[#23232C] border-[#D6453A]/60 shadow-xs'
+                        : 'bg-[#FAF7F2] dark:bg-[#141418] border-[#E7E2D8] dark:border-[#2E2E38] hover:border-[#D6453A]/45'
+                    }`}
+                    title={`Filter and explore ${meta.label} (${meta.stage} · ${meta.cefr})`}
+                  >
+                    <div className="flex items-center justify-between text-[11px] mb-1.5 gap-1">
+                      <span className="font-extrabold text-[#1C1917] dark:text-[#F5F2EB] truncate">
+                        {meta.label}{' '}
+                        <span className="font-hanzi font-normal opacity-70">{meta.zh}</span>
+                      </span>
+                      <span className={`font-bold tabular-nums shrink-0 ${meta.textClass}`}>
+                        {learned}/{total}
+                      </span>
+                    </div>
+                    <div className="h-1.5 rounded-full bg-[#E7E2D8] dark:bg-[#2A2A34] overflow-hidden">
+                      <div
+                        className={`h-full rounded-full transition-all duration-500 ${meta.barClass}`}
+                        style={{ width: `${pct}%` }}
+                      />
+                    </div>
+                  </button>
+                );
+              })}
             </div>
 
             {/* Primary Action Row */}

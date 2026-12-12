@@ -4,10 +4,14 @@ import { useApp } from '../../context/AppContext';
 import { HskFilter } from '../../types/mandarin';
 import { VoiceStudioPopover } from '../audio/VoiceStudioPopover';
 
-const HSK_OPTIONS: Array<{ value: HskFilter; label: string }> = [
-  { value: 'all', label: 'All' },
-  { value: 1, label: 'HSK 1' },
-  { value: 2, label: 'HSK 2' },
+const HSK_OPTIONS: Array<{ value: HskFilter; label: string; shortLabel: string }> = [
+  { value: 'all', label: 'All', shortLabel: 'All' },
+  { value: 1, label: 'HSK 1', shortLabel: '1' },
+  { value: 2, label: 'HSK 2', shortLabel: '2' },
+  { value: 3, label: 'HSK 3', shortLabel: '3' },
+  { value: 4, label: 'HSK 4', shortLabel: '4' },
+  { value: 5, label: 'HSK 5', shortLabel: '5' },
+  { value: 6, label: 'HSK 6', shortLabel: '6' },
 ];
 
 export const TopBar: React.FC = () => {
@@ -28,9 +32,9 @@ export const TopBar: React.FC = () => {
             </span>
           </div>
 
-          {/* HSK 3.0 Level Segmented Control */}
+          {/* HSK 1–6 Level Segmented Control */}
           <div
-            className="inline-flex items-center p-1 rounded-xl bg-[#EFEAE1] dark:bg-[#1E1E24] border border-[#E7E2D8] dark:border-[#2E2E38]"
+            className="inline-flex items-center p-1 rounded-xl bg-[#EFEAE1] dark:bg-[#1E1E24] border border-[#E7E2D8] dark:border-[#2E2E38] overflow-x-auto max-w-[210px] sm:max-w-none"
             role="group"
             aria-label="HSK Level Filter"
           >
@@ -41,13 +45,14 @@ export const TopBar: React.FC = () => {
                   key={String(opt.value)}
                   type="button"
                   onClick={() => setHskFilter(opt.value)}
-                  className={`px-2.5 sm:px-3 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                  className={`shrink-0 px-2 sm:px-2.5 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
                     active
                       ? 'bg-white dark:bg-[#2B2B35] text-[#D6453A] dark:text-[#F87171] shadow-sm'
                       : 'text-[#57534E] dark:text-[#A8A29E] hover:text-[#1C1917] dark:hover:text-[#F5F2EB]'
                   }`}
                 >
-                  {opt.label}
+                  <span className="hidden md:inline">{opt.label}</span>
+                  <span className="md:hidden">{opt.shortLabel}</span>
                 </button>
               );
             })}

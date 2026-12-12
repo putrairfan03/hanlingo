@@ -1,8 +1,9 @@
 import { GradedStory } from '../types/mandarin';
+import { GRADED_STORIES_ADVANCED } from './storiesAdvanced';
 
 const punc = (ch: string) => ({ hanzi: ch, pinyin: '', english: '', isPunctuation: true });
 
-export const GRADED_STORIES: GradedStory[] = [
+const GRADED_STORIES_BASE: GradedStory[] = [
   // ============================================
   // HSK 1 STORY 1: New Friends at the Teahouse
   // ============================================
@@ -643,4 +644,9 @@ export const GRADED_STORIES: GradedStory[] = [
       },
     ],
   },
+];
+
+export const GRADED_STORIES: GradedStory[] = [
+  ...GRADED_STORIES_BASE,
+  ...GRADED_STORIES_ADVANCED,
 ];
