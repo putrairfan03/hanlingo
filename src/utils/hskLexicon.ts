@@ -3,9 +3,29 @@ import { HskLevel, VocabTopic, VocabWord } from '../types/mandarin';
 import { VOCABULARY } from '../data/vocabulary';
 
 type LexiconTuple = [string, string, string, HskLevel, string];
+type CedictTuple = [string, string, string, string];
+
+export interface DictEntry {
+  id: string;
+  hanzi: string;
+  traditional?: string;
+  pinyin: string;
+  pinyinPlain: string;
+  meaning: string;
+  hskLevel?: HskLevel;
+  example?: {
+    hanzi: string;
+    pinyin: string;
+    english: string;
+  };
+  vocabWordId?: string;
+}
 
 let cachedLexicon: VocabWord[] | null = null;
 let inflightPromise: Promise<VocabWord[]> | null = null;
+
+let cachedFullDict: DictEntry[] | null = null;
+let inflightFullDict: Promise<DictEntry[]> | null = null;
 
 function stripTones(pinyin: string): string {
   return pinyin
@@ -126,4 +146,71 @@ export function useOfficialHskLexicon(enabled: boolean) {
   }, [enabled]);
 
   return { words, loading, error };
+}
+
+export async function loadFullMandarinDictionary(): Promise<DictEntry[]> {
+  if (cachedFullDict) return cachedFullDict;
+  if (inflightFullDict) return inflightFullDict;
+
+  inflightFullDict = Promise.all([
+    loadOfficialHskLexicon(),
+    fetch(`${import.meta.env.BASE_URL}data/cedict-extra.json`)
+      .then((res) => (res.ok ? (res.json() as Promise<CedictTuple[]>) : []))
+      .catch(() => [] as CedictTuple[]),
+  ]).then(([hskWords, cedictTuples]) => {
+    const entries: DictEntry[] = hskWords.map((w) => ({
+      id: w.id,
+      hanzi: w.hanzi,
+      traditional: w.traditional,
+      pinyin: w.pinyin,
+      pinyinPlain: w.pinyinPlain,
+      meaning: w.meaning,
+      hskLevel: w.hskLevel,
+      example: w.example.hanzi ? w.example : undefined,
+      vocabWordId: w.id,
+    }));
+
+    for (let i = 0; i < cedictTuples.length; i++) {
+      const [hanzi, trad, pinyin, meaning] = cedictTuples[i];
+      entries.push({
+        id: `cedict-${i}`,
+        hanzi,
+        traditional: trad || undefined,
+        pinyin,
+        pinyinPlain: stripTones(pinyin),
+        meaning,
+      });
+    }
+
+    cachedFullDict = entries;
+    return entries;
+  });
+
+  return inflightFullDict;
+}
+
+export function useFullMandarinDictionary(enabled: boolean) {
+  const [entries, setEntries] = useState<DictEntry[]>(() => cachedFullDict ?? []);
+  const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    if (!enabled) return;
+    if (cachedFullDict) {
+      setEntries(cachedFullDict);
+      return;
+    }
+    let cancelled = false;
+    setLoading(true);
+    loadFullMandarinDictionary().then((data) => {
+      if (!cancelled) {
+        setEntries(data);
+        setLoading(false);
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [enabled]);
+
+  return { entries, loading };
 }

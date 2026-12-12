@@ -17,7 +17,7 @@ import {
   X,
 } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
-import { useOfficialHskLexicon } from '../../utils/hskLexicon';
+import { useFullMandarinDictionary } from '../../utils/hskLexicon';
 import { formatHskLabel, getHskBadgeClass } from '../../utils/hskMeta';
 import { speechEngine } from '../../utils/speechEngine';
 import { TonePinyin } from './TonePinyin';
@@ -67,7 +67,7 @@ export const QuickLookupDrawer: React.FC<QuickLookupDrawerProps> = ({
   const canvasRef = useRef<HTMLDivElement>(null);
   const writerRef = useRef<HanziWriter | null>(null);
 
-  const { words: allWords, loading } = useOfficialHskLexicon(open);
+  const { entries: allWords, loading } = useFullMandarinDictionary(open);
 
   // Sync incoming props when drawer opens
   useEffect(() => {
@@ -326,7 +326,7 @@ export const QuickLookupDrawer: React.FC<QuickLookupDrawerProps> = ({
                     )}
                   </div>
                   <div className="flex items-center justify-between text-[11px] font-semibold text-[#78716C] dark:text-[#A8A29E]">
-                    <span>Searches all 10,898 HSK 3.0 words + curated examples</span>
+                    <span>Searches 108,000+ words (HSK 3.0 + Full CC-CEDICT)</span>
                     {query.trim() && (
                       <span className="tabular-nums text-[#2A7B6F] dark:text-[#34D399]">
                         {dictResults.length} matches
@@ -426,13 +426,19 @@ export const QuickLookupDrawer: React.FC<QuickLookupDrawerProps> = ({
                                     </span>
                                   )}
                                   <TonePinyin pinyin={word.pinyin} className="text-sm font-bold" />
-                                  <span
-                                    className={`text-[10px] font-extrabold px-2 py-0.5 rounded-full ${getHskBadgeClass(
-                                      word.hskLevel
-                                    )}`}
-                                  >
-                                    {formatHskLabel(word.hskLevel)}
-                                  </span>
+                                  {word.hskLevel ? (
+                                    <span
+                                      className={`text-[10px] font-extrabold px-2 py-0.5 rounded-full ${getHskBadgeClass(
+                                        word.hskLevel
+                                      )}`}
+                                    >
+                                      {formatHskLabel(word.hskLevel)}
+                                    </span>
+                                  ) : (
+                                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#EFEAE1] dark:bg-[#2A2A34] text-[#57534E] dark:text-[#A8A29E]">
+                                      Dictionary
+                                    </span>
+                                  )}
                                 </div>
                                 <p className="text-sm font-semibold text-[#1C1917] dark:text-[#F5F2EB] mt-1">
                                   {word.meaning}
@@ -459,7 +465,7 @@ export const QuickLookupDrawer: React.FC<QuickLookupDrawerProps> = ({
                               </div>
                             </div>
 
-                            {word.example.hanzi && (
+                            {word.example?.hanzi && (
                               <div className="p-2.5 rounded-xl bg-[#FAF7F2] dark:bg-[#141418] text-xs flex items-start justify-between gap-2">
                                 <div>
                                   <p className="font-hanzi font-medium text-[#1C1917] dark:text-[#F5F2EB]">
@@ -471,7 +477,7 @@ export const QuickLookupDrawer: React.FC<QuickLookupDrawerProps> = ({
                                 </div>
                                 <button
                                   type="button"
-                                  onClick={() => speechEngine.speak(word.example.hanzi)}
+                                  onClick={() => speechEngine.speak(word.example!.hanzi)}
                                   className="p-1 text-[#2A7B6F] cursor-pointer shrink-0"
                                 >
                                   <Volume2 className="w-3.5 h-3.5" />
@@ -579,13 +585,19 @@ export const QuickLookupDrawer: React.FC<QuickLookupDrawerProps> = ({
                         <>
                           <div className="flex items-center gap-2">
                             <TonePinyin pinyin={activeCharEntry.pinyin} className="text-base font-bold" />
-                            <span
-                              className={`text-[10px] font-extrabold px-2 py-0.5 rounded-full ${getHskBadgeClass(
-                                activeCharEntry.hskLevel
-                              )}`}
-                            >
-                              {formatHskLabel(activeCharEntry.hskLevel)}
-                            </span>
+                            {activeCharEntry.hskLevel ? (
+                              <span
+                                className={`text-[10px] font-extrabold px-2 py-0.5 rounded-full ${getHskBadgeClass(
+                                  activeCharEntry.hskLevel
+                                )}`}
+                              >
+                                {formatHskLabel(activeCharEntry.hskLevel)}
+                              </span>
+                            ) : (
+                              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#EFEAE1] dark:bg-[#2A2A34] text-[#57534E] dark:text-[#A8A29E]">
+                                Dictionary
+                              </span>
+                            )}
                           </div>
                           <p className="text-xs font-semibold text-[#57534E] dark:text-[#A8A29E] truncate mt-0.5">
                             {activeCharEntry.meaning}

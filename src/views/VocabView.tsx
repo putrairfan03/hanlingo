@@ -26,7 +26,7 @@ type CatalogMode = 'curated' | 'official';
 const PAGE_SIZE = 36;
 
 export const VocabView: React.FC = () => {
-  const { state, toggleLearnedWord } = useApp();
+  const { state, toggleLearnedWord, openDictionary, openHanziGuide } = useApp();
   const [catalogMode, setCatalogMode] = useState<CatalogMode>('curated');
   const [search, setSearch] = useState('');
   const [selectedTopic, setSelectedTopic] = useState<'all' | VocabTopic>('all');
@@ -218,13 +218,41 @@ export const VocabView: React.FC = () => {
           <p className="font-bold text-sm text-[#D6453A]">{officialError}</p>
         </div>
       ) : filteredWords.length === 0 ? (
-        <div className="rounded-3xl border border-[#E7E2D8] dark:border-[#2E2E38] bg-white dark:bg-[#1E1E24] p-12 text-center">
-          <p className="font-bold text-base text-[#1C1917] dark:text-[#F5F2EB]">
-            No matching words found
-          </p>
-          <p className="text-xs text-[#57534E] dark:text-[#A8A29E] mt-1">
-            Try clearing your search query or switching the HSK level / topic filter.
-          </p>
+        <div className="rounded-3xl border border-[#E7E2D8] dark:border-[#2E2E38] bg-white dark:bg-[#1E1E24] p-10 text-center space-y-4">
+          <div>
+            <p className="font-bold text-base text-[#1C1917] dark:text-[#F5F2EB]">
+              {search.trim()
+                ? `“${search.trim()}” isn’t in this HSK lesson filter`
+                : 'No matching words found'}
+            </p>
+            <p className="text-xs text-[#57534E] dark:text-[#A8A29E] mt-1">
+              {search.trim()
+                ? 'Look it up instantly in our 108,000+ word Mandarin Dictionary (HSK 3.0 + CC-CEDICT) or open its stroke-order tutorial!'
+                : 'Try clearing your search query or switching the HSK level / topic filter.'}
+            </p>
+          </div>
+
+          {search.trim() && (
+            <div className="flex flex-wrap items-center justify-center gap-2.5">
+              <button
+                type="button"
+                onClick={() => openDictionary(search.trim())}
+                className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-2xl bg-[#D6453A] hover:bg-[#B7352B] text-white text-xs font-bold shadow-xs cursor-pointer"
+              >
+                <Search className="w-3.5 h-3.5" />
+                Search “{search.trim()}” in Full Dictionary (108,000+ words)
+              </button>
+              {/[\u4e00-\u9fff]/.test(search.trim()) && (
+                <button
+                  type="button"
+                  onClick={() => openHanziGuide(search.trim())}
+                  className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-2xl bg-[#2A7B6F]/12 hover:bg-[#2A7B6F] text-[#2A7B6F] hover:text-white dark:text-[#34D399] dark:hover:text-white text-xs font-bold transition-colors cursor-pointer"
+                >
+                  ✎ Stroke Tutorial for “{search.trim()}”
+                </button>
+              )}
+            </div>
+          )}
         </div>
       ) : (
         <>

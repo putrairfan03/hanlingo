@@ -41,9 +41,9 @@ export const TopBar: React.FC = () => {
             </span>
           </div>
 
-          {/* HSK 1–6 Level Segmented Control */}
+          {/* HSK 1–9 Level Segmented Control */}
           <div
-            className="inline-flex items-center p-1 rounded-xl bg-[#EFEAE1] dark:bg-[#1E1E24] border border-[#E7E2D8] dark:border-[#2E2E38] overflow-x-auto max-w-[210px] sm:max-w-none"
+            className="inline-flex items-center p-1 rounded-xl bg-[#EFEAE1] dark:bg-[#1E1E24] border border-[#E7E2D8] dark:border-[#2E2E38] overflow-x-auto max-w-[200px] sm:max-w-none"
             role="group"
             aria-label="HSK Level Filter"
           >
@@ -54,14 +54,14 @@ export const TopBar: React.FC = () => {
                   key={String(opt.value)}
                   type="button"
                   onClick={() => setHskFilter(opt.value)}
-                  className={`shrink-0 px-2 sm:px-2.5 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                  className={`shrink-0 px-2 xl:px-2.5 py-1 rounded-lg text-[11px] font-bold transition-all cursor-pointer ${
                     active
                       ? 'bg-white dark:bg-[#2B2B35] text-[#D6453A] dark:text-[#F87171] shadow-sm'
                       : 'text-[#57534E] dark:text-[#A8A29E] hover:text-[#1C1917] dark:hover:text-[#F5F2EB]'
                   }`}
                 >
-                  <span className="hidden md:inline">{opt.label}</span>
-                  <span className="md:hidden">{opt.shortLabel}</span>
+                  <span className="hidden 2xl:inline">{opt.label}</span>
+                  <span className="2xl:hidden">{opt.shortLabel}</span>
                 </button>
               );
             })}
