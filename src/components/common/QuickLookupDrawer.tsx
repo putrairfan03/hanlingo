@@ -7,6 +7,7 @@ import {
   Check,
   CheckCircle2,
   Eye,
+  Globe,
   Loader2,
   PenTool,
   Play,
@@ -63,6 +64,12 @@ export const QuickLookupDrawer: React.FC<QuickLookupDrawerProps> = ({
   const [writeStatus, setWriteStatus] = useState('Watch the stroke-order tutorial, then trace or quiz!');
   const [mistakes, setMistakes] = useState(0);
   const [writerError, setWriterError] = useState(false);
+  const [liveTranslation, setLiveTranslation] = useState<{
+    source: string;
+    translated: string;
+    direction: 'zh-en' | 'en-zh';
+  } | null>(null);
+  const [translating, setTranslating] = useState(false);
 
   const canvasRef = useRef<HTMLDivElement>(null);
   const writerRef = useRef<HanziWriter | null>(null);
@@ -126,6 +133,73 @@ export const QuickLookupDrawer: React.FC<QuickLookupDrawerProps> = ({
       return { char: ch, entry };
     });
   }, [query, allWords]);
+
+  // Automatic Live Translation fallback for ANY word, slang, or full sentence not matched exactly in 108k+ dictionary
+  useEffect(() => {
+    const trimmed = query.trim();
+    if (!open || tab !== 'dictionary' || !trimmed || loading) {
+      setLiveTranslation(null);
+      setTranslating(false);
+      return;
+    }
+
+    const qNorm = normalizeQuery(trimmed);
+    const hasExactLocal = dictResults.some(
+      (w) =>
+        w.hanzi === trimmed ||
+        w.traditional === trimmed ||
+        w.pinyinPlain === qNorm ||
+        w.meaning.toLowerCase() === trimmed.toLowerCase()
+    );
+
+    // Trigger live translation automatically when there's no exact local match or for multi-char phrases/sentences
+    if (hasExactLocal && trimmed.length <= 4) {
+      setLiveTranslation(null);
+      setTranslating(false);
+      return;
+    }
+
+    const isChinese = /[\u4e00-\u9fff]/.test(trimmed);
+    const langpair = isChinese ? 'zh-CN|en' : 'en|zh-CN';
+    let cancelled = false;
+
+    const timer = setTimeout(() => {
+      setTranslating(true);
+      fetch(
+        `https://api.mymemory.translated.net/get?q=${encodeURIComponent(trimmed)}&langpair=${encodeURIComponent(langpair)}`
+      )
+        .then((res) => (res.ok ? res.json() : null))
+        .then((data) => {
+          if (cancelled) return;
+          const translatedText = data?.responseData?.translatedText?.trim();
+          if (
+            translatedText &&
+            translatedText.toLowerCase() !== trimmed.toLowerCase() &&
+            !translatedText.toUpperCase().includes('MYMEMORY WARNING')
+          ) {
+            setLiveTranslation({
+              source: trimmed,
+              translated: translatedText,
+              direction: isChinese ? 'zh-en' : 'en-zh',
+            });
+          } else {
+            setLiveTranslation(null);
+          }
+          setTranslating(false);
+        })
+        .catch(() => {
+          if (!cancelled) {
+            setLiveTranslation(null);
+            setTranslating(false);
+          }
+        });
+    }, 450);
+
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [open, tab, query, dictResults, loading]);
 
   // Lookup info for the currently selected Hanzi in the Writing Tutorial tab
   const activeCharEntry = useMemo(
@@ -326,7 +400,7 @@ export const QuickLookupDrawer: React.FC<QuickLookupDrawerProps> = ({
                     )}
                   </div>
                   <div className="flex items-center justify-between text-[11px] font-semibold text-[#78716C] dark:text-[#A8A29E]">
-                    <span>Searches 108,000+ words (HSK 3.0 + Full CC-CEDICT)</span>
+                    <span>108,000+ words (HSK 3.0 + CC-CEDICT) + Live Auto-Translate</span>
                     {query.trim() && (
                       <span className="tabular-nums text-[#2A7B6F] dark:text-[#34D399]">
                         {dictResults.length} matches
@@ -345,6 +419,80 @@ export const QuickLookupDrawer: React.FC<QuickLookupDrawerProps> = ({
                     </div>
                   ) : (
                     <>
+                      {/* Live Auto-Translation Card (for any word, slang, or sentence outside HSK/CC-CEDICT) */}
+                      {(translating || liveTranslation) && (
+                        <div className="p-4 rounded-2xl bg-gradient-to-br from-[#EEF7F5] via-white to-[#FFF6EE] dark:from-[#1B2725] dark:via-[#1E1E24] dark:to-[#27201C] border border-[#2A7B6F]/35 space-y-2.5">
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-[#2A7B6F] dark:text-[#34D399]">
+                              <Globe className="w-3.5 h-3.5" />
+                              Live Auto-Translation
+                            </span>
+                            {translating && (
+                              <Loader2 className="w-3.5 h-3.5 animate-spin text-[#2A7B6F]" />
+                            )}
+                          </div>
+
+                          {liveTranslation && (
+                            <>
+                              <div className="flex items-start justify-between gap-2">
+                                <div className="min-w-0">
+                                  <p
+                                    className={`font-bold text-[#1C1917] dark:text-[#F5F2EB] ${
+                                      liveTranslation.direction === 'en-zh'
+                                        ? 'font-hanzi text-2xl'
+                                        : 'text-base'
+                                    }`}
+                                  >
+                                    {liveTranslation.translated}
+                                  </p>
+                                  <p className="text-xs text-[#57534E] dark:text-[#A8A29E] mt-0.5">
+                                    {liveTranslation.direction === 'zh-en'
+                                      ? `Translated from “${liveTranslation.source}”`
+                                      : `Mandarin for “${liveTranslation.source}”`}
+                                  </p>
+                                </div>
+
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    speechEngine.speak(
+                                      liveTranslation.direction === 'zh-en'
+                                        ? liveTranslation.source
+                                        : liveTranslation.translated
+                                    )
+                                  }
+                                  title="Listen in Mandarin"
+                                  className="p-2 rounded-xl bg-white dark:bg-[#141418] text-[#D6453A] hover:bg-[#D6453A] hover:text-white transition-colors cursor-pointer shrink-0"
+                                >
+                                  <Volume2 className="w-4 h-4" />
+                                </button>
+                              </div>
+
+                              {/[\u4e00-\u9fff]/.test(
+                                liveTranslation.direction === 'zh-en'
+                                  ? liveTranslation.source
+                                  : liveTranslation.translated
+                              ) && (
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    jumpToWrite(
+                                      liveTranslation.direction === 'zh-en'
+                                        ? liveTranslation.source
+                                        : liveTranslation.translated
+                                    )
+                                  }
+                                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#2A7B6F]/12 hover:bg-[#2A7B6F] text-[#2A7B6F] hover:text-white dark:text-[#34D399] dark:hover:text-white text-[11px] font-bold transition-colors cursor-pointer"
+                                >
+                                  <PenTool className="w-3.5 h-3.5" />
+                                  Stroke Tutorial
+                                </button>
+                              )}
+                            </>
+                          )}
+                        </div>
+                      )}
+
                       {/* Character-by-character breakdown when user types Hanzi */}
                       {charBreakdown.length > 0 && dictResults.length === 0 && (
                         <div className="p-4 rounded-2xl bg-white dark:bg-[#1E1E24] border border-[#D99B26]/40 space-y-3">
