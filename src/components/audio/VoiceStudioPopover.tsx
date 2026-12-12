@@ -21,11 +21,11 @@ export const VoiceStudioPopover: React.FC<VoiceStudioPopoverProps> = ({ open, on
     };
     loadVoices();
     if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
-      window.speechSynthesis.onvoiceschanged = loadVoices;
+      window.speechSynthesis.addEventListener?.('voiceschanged', loadVoices);
     }
     return () => {
       if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
-        window.speechSynthesis.onvoiceschanged = null;
+        window.speechSynthesis.removeEventListener?.('voiceschanged', loadVoices);
       }
     };
   }, [open]);

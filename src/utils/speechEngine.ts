@@ -41,18 +41,18 @@ function scoreChineseVoice(v: SpeechSynthesisVoice): { score: number; tier: 'neu
   else if (lang.startsWith('zh')) score += 15;
   else return { score: -1, tier: 'standard' };
 
-  // Prioritize young boy & warm male Mandarin voices first
-  if (name.includes('yunxia')) {
-    score += 150;
+  // Strongly prioritize 小乐 (Yunxia) boy voice & warm male Mandarin voices first
+  if (name.includes('yunxia') || name.includes('云夏')) {
+    score += 300;
     tier = 'neural';
-  } else if (name.includes('yunxi')) {
-    score += 135;
+  } else if (name.includes('yunxi') || name.includes('云希')) {
+    score += 220;
     tier = 'neural';
-  } else if (name.includes('yunjian') || name.includes('yunyang')) {
-    score += 115;
+  } else if (name.includes('yunjian') || name.includes('yunyang') || name.includes('云健') || name.includes('云扬')) {
+    score += 180;
     tier = 'neural';
-  } else if (name.includes('kangkang')) {
-    score += 95;
+  } else if (name.includes('kangkang') || name.includes('康康')) {
+    score += 130;
     tier = 'enhanced';
   } else if (name.includes('natural') || name.includes('neural') || name.includes('online')) {
     score += 70;
@@ -63,6 +63,18 @@ function scoreChineseVoice(v: SpeechSynthesisVoice): { score: number; tier: 'neu
   } else {
     score += 20;
     tier = 'standard';
+  }
+
+  // Deprioritize female voices so boy/male voices always win as fallback
+  if (
+    name.includes('xiaoxiao') ||
+    name.includes('xiaoyi') ||
+    name.includes('huihui') ||
+    name.includes('yaoyao') ||
+    name.includes('晓晓') ||
+    name.includes('晓伊')
+  ) {
+    score -= 40;
   }
 
   return { score, tier };
@@ -83,7 +95,30 @@ class ExpressiveSpeechEngine {
   constructor() {
     if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
       window.speechSynthesis.getVoices();
+      window.speechSynthesis.addEventListener?.('voiceschanged', () => {
+        window.speechSynthesis.getVoices();
+      });
     }
+  }
+
+  private ensureVoicesReady(callback: () => void) {
+    if (typeof window === 'undefined' || !('speechSynthesis' in window)) {
+      callback();
+      return;
+    }
+    if (window.speechSynthesis.getVoices().length > 0) {
+      callback();
+      return;
+    }
+    let done = false;
+    const finish = () => {
+      if (done) return;
+      done = true;
+      window.speechSynthesis.removeEventListener?.('voiceschanged', finish);
+      callback();
+    };
+    window.speechSynthesis.addEventListener?.('voiceschanged', finish);
+    setTimeout(finish, 450);
   }
 
   public isSupported(): boolean {
@@ -260,52 +295,57 @@ class ExpressiveSpeechEngine {
       return;
     }
 
-    const voice = this.resolveBrowserVoice();
-    const clauses = useSoulful
-      ? this.splitIntoSoulfulClauses(text)
-      : [{ clause: text, pauseMs: 0, pitch: 1.08 }];
-
-    const speakIndex = (idx: number) => {
+    const runSpeech = () => {
       if (token !== this.playbackToken) return;
-      if (idx >= clauses.length) {
-        if (paragraphIndex === null) {
+      const voice = this.resolveBrowserVoice();
+      const clauses = useSoulful
+        ? this.splitIntoSoulfulClauses(text)
+        : [{ clause: text, pauseMs: 0, pitch: 1.08 }];
+
+      const speakIndex = (idx: number) => {
+        if (token !== this.playbackToken) return;
+        if (idx >= clauses.length) {
+          if (paragraphIndex === null) {
+            this.emit({ isSpeaking: false, currentText: '', activeParagraphIndex: null });
+          }
+          onEnd?.();
+          return;
+        }
+
+        const item = clauses[idx];
+        const utt = new SpeechSynthesisUtterance(item.clause);
+        utt.lang = voice?.lang || 'zh-CN';
+        if (voice) utt.voice = voice;
+        utt.rate = Math.min(1.15, Math.max(0.55, baseRate * 0.88));
+        utt.pitch = item.pitch;
+        utt.volume = 1.0;
+
+        utt.onstart = () => {
+          if (token !== this.playbackToken) return;
+          this.emit({ isSpeaking: true, currentText: item.clause, activeParagraphIndex: paragraphIndex });
+        };
+
+        utt.onend = () => {
+          if (token !== this.playbackToken) return;
+          if (idx < clauses.length - 1 && item.pauseMs > 0) {
+            this.pauseTimer = setTimeout(() => speakIndex(idx + 1), item.pauseMs);
+          } else {
+            speakIndex(idx + 1);
+          }
+        };
+
+        utt.onerror = () => {
+          if (token !== this.playbackToken) return;
           this.emit({ isSpeaking: false, currentText: '', activeParagraphIndex: null });
-        }
-        onEnd?.();
-        return;
-      }
+        };
 
-      const item = clauses[idx];
-      const utt = new SpeechSynthesisUtterance(item.clause);
-      utt.lang = voice?.lang || 'zh-CN';
-      if (voice) utt.voice = voice;
-      utt.rate = Math.min(1.15, Math.max(0.55, baseRate * 0.88));
-      utt.pitch = item.pitch;
-      utt.volume = 1.0;
-
-      utt.onstart = () => {
-        if (token !== this.playbackToken) return;
-        this.emit({ isSpeaking: true, currentText: item.clause, activeParagraphIndex: paragraphIndex });
+        window.speechSynthesis.speak(utt);
       };
 
-      utt.onend = () => {
-        if (token !== this.playbackToken) return;
-        if (idx < clauses.length - 1 && item.pauseMs > 0) {
-          this.pauseTimer = setTimeout(() => speakIndex(idx + 1), item.pauseMs);
-        } else {
-          speakIndex(idx + 1);
-        }
-      };
-
-      utt.onerror = () => {
-        if (token !== this.playbackToken) return;
-        this.emit({ isSpeaking: false, currentText: '', activeParagraphIndex: null });
-      };
-
-      window.speechSynthesis.speak(utt);
+      speakIndex(0);
     };
 
-    speakIndex(0);
+    this.ensureVoicesReady(runSpeech);
   }
 
   public speak(

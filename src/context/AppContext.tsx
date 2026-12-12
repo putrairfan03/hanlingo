@@ -3,7 +3,7 @@ import { AudioPreferences, HskFilter, QuizRecord, UserState } from '../types/man
 import { speechEngine, SpeechStatus, STUDIO_BOY_VOICE_URI } from '../utils/speechEngine';
 
 const STORAGE_KEY = 'hanlingo_state_v1';
-const VOICE_MIGRATION_KEY = 'hanlingo_boy_voice_v2';
+const VOICE_MIGRATION_KEY = 'hanlingo_boy_voice_v3';
 
 function getTodayISO(): string {
   const now = new Date();
