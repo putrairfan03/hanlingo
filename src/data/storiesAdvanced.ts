@@ -692,17 +692,106 @@ export const GRADED_STORIES_ADVANCED: GradedStory[] = [
   },
 
   // ============================================
-  // HSK 6 STORY 1: The Power of Gradual Mastery
+  // HSK 6 STORY: Deep Reading in the Digital Age
+  // ============================================
+  {
+    id: 'story-hsk6-reading',
+    title: '数字时代的深度阅读',
+    titlePinyin: 'Shùzì shídài de shēndù yuèdú',
+    titleEnglish: 'Deep Reading in the Digital Age',
+    hskLevel: 6,
+    topic: 'Culture & History',
+    readTimeMin: 4,
+    summary: 'An HSK 3.0 Level 6 essay exploring how to protect focused, thoughtful reading amid fragmented digital feeds.',
+    paragraphs: [
+      {
+        id: 'p1',
+        english: 'In the digital era, information arrives rapidly, yet fragmented browsing often weakens our ability to think deeply. Rather than passively scrolling through short clips, it is far better to build a steady reading strategy.',
+        tokens: [
+          { hanzi: '在', pinyin: 'zài', english: 'in' },
+          { hanzi: '数字', pinyin: 'shùzì', english: 'digital' },
+          { hanzi: '时代', pinyin: 'shídài', english: 'era' },
+          punc('，'),
+          { hanzi: '信息', pinyin: 'xìnxī', english: 'information' },
+          { hanzi: '传播', pinyin: 'chuánbō', english: 'spreads' },
+          { hanzi: '迅速', pinyin: 'xùnsù', english: 'rapidly' },
+          punc('。'),
+          { hanzi: '与其', pinyin: 'yǔqí', english: 'rather than' },
+          { hanzi: '被动', pinyin: 'bèidòng', english: 'passively' },
+          { hanzi: '浏览', pinyin: 'liúlǎn', english: 'browsing' },
+          { hanzi: '碎片', pinyin: 'suìpiàn', english: 'fragmented' },
+          { hanzi: '内容', pinyin: 'nèiróng', english: 'content' },
+          punc('，'),
+          { hanzi: '不如', pinyin: 'bùrú', english: 'it is better to' },
+          { hanzi: '制定', pinyin: 'zhìdìng', english: 'formulate' },
+          { hanzi: '清晰的', pinyin: 'qīngxī de', english: 'clear' },
+          { hanzi: '阅读', pinyin: 'yuèdú', english: 'reading' },
+          { hanzi: '策略', pinyin: 'cèlüè', english: 'strategy' },
+          punc('。'),
+        ],
+      },
+      {
+        id: 'p2',
+        english: 'A truly classic book brings lasting inspiration, helping us look past surface appearances and grasp the essence of things. Measuring reading by depth rather than sheer volume leads to remarkable breakthroughs in understanding.',
+        tokens: [
+          { hanzi: '经典', pinyin: 'jīngdiǎn', english: 'classic' },
+          { hanzi: '著作', pinyin: 'zhùzuò', english: 'works' },
+          { hanzi: '能', pinyin: 'néng', english: 'can' },
+          { hanzi: '带来', pinyin: 'dàilái', english: 'bring' },
+          { hanzi: '持久', pinyin: 'chíjiǔ', english: 'lasting' },
+          { hanzi: '的', pinyin: 'de', english: '(modifier)' },
+          { hanzi: '启发', pinyin: 'qǐfā', english: 'inspiration' },
+          punc('，'),
+          { hanzi: '帮助', pinyin: 'bāngzhù', english: 'helping' },
+          { hanzi: '人们', pinyin: 'rénmen', english: 'people' },
+          { hanzi: '抓住', pinyin: 'zhuāzhù', english: 'grasp' },
+          { hanzi: '问题', pinyin: 'wèntí', english: 'issues’' },
+          { hanzi: '实质', pinyin: 'shízhì', english: 'essence' },
+          punc('。'),
+          { hanzi: '用', pinyin: 'yòng', english: 'using' },
+          { hanzi: '深度', pinyin: 'shēndù', english: 'depth' },
+          { hanzi: '衡量', pinyin: 'héngliáng', english: 'to measure' },
+          { hanzi: '阅读', pinyin: 'yuèdú', english: 'reading' },
+          punc('，'),
+          { hanzi: '认知', pinyin: 'rènzhī', english: 'cognition' },
+          { hanzi: '才能', pinyin: 'cáinéng', english: 'only then can' },
+          { hanzi: '取得', pinyin: 'qǔdé', english: 'achieve' },
+          { hanzi: '显著', pinyin: 'xiǎnzhù', english: 'remarkable' },
+          { hanzi: '突破', pinyin: 'tūpò', english: 'breakthroughs' },
+          punc('。'),
+        ],
+      },
+    ],
+    questions: [
+      {
+        id: 'q1',
+        question: 'What does the author recommend instead of passive fragmented browsing?',
+        options: ['Reading only headlines', 'Formulating a clear reading strategy (阅读策略)', 'Avoiding all books', 'Reading as fast as possible'],
+        correctIndex: 1,
+        explanation: 'Paragraph 1 uses 与其…不如… to advise 制定清晰的阅读策略 (formulating a clear reading strategy).',
+      },
+      {
+        id: 'q2',
+        question: 'How should we measure reading to achieve breakthroughs in understanding?',
+        options: ['By page count per minute', 'By depth (用深度衡量阅读)', 'By number of bookmarks', 'By book price'],
+        correctIndex: 1,
+        explanation: 'Paragraph 2 concludes 用深度衡量阅读，认知才能取得显著突破.',
+      },
+    ],
+  },
+
+  // ============================================
+  // HSK 7–9 STORY 1: The Power of Gradual Mastery
   // ============================================
   {
     id: 'story-hsk6-mastery',
     title: '学海无涯：循序渐进的力量',
     titlePinyin: 'Xuéhǎi wúyá: xúnxù-jiànjìn de lìliàng',
     titleEnglish: 'Boundless Sea of Learning: The Power of Gradual Mastery',
-    hskLevel: 6,
+    hskLevel: '7-9',
     topic: 'Idioms & Rhetoric',
     readTimeMin: 5,
-    summary: 'An eloquent HSK 6 essay on overcoming language plateaus through steady accumulation and Chengyu wisdom.',
+    summary: 'An eloquent HSK 7–9 essay on overcoming language plateaus through steady accumulation and Chengyu wisdom.',
     paragraphs: [
       {
         id: 'p1',
@@ -800,14 +889,14 @@ export const GRADED_STORIES_ADVANCED: GradedStory[] = [
   },
 
   // ============================================
-  // HSK 6 STORY 2: Echoes of the Silk Road
+  // HSK 7–9 STORY 2: Echoes of the Silk Road
   // ============================================
   {
     id: 'story-hsk6-silkroad',
     title: '丝路回响：文明的兼收并蓄',
     titlePinyin: 'Sīlù huíxiǎng: wénmíng de jiānshōu-bìngxù',
     titleEnglish: 'Echoes of the Silk Road: Cultural Inclusiveness',
-    hskLevel: 6,
+    hskLevel: '7-9',
     topic: 'Culture & History',
     readTimeMin: 5,
     summary: 'Reflecting on Dunhuang, the ancient Silk Road, and how openness endows civilizations with enduring brilliance.',

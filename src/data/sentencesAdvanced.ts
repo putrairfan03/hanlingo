@@ -90,43 +90,27 @@ export const SENTENCE_PUZZLES_ADVANCED: SentencePuzzle[] = [
   },
 
   // ========================
-  // HSK 5 SENTENCE PUZZLES
+  // HSK 6 SENTENCE PUZZLES (HSK 3.0)
   // ========================
   {
     id: 'sp-hsk5-1',
-    hskLevel: 5,
+    hskLevel: 6,
     english: 'Rather than worrying about the future, focus on the present.',
     pinyin: 'Yǔqí dānxīn wèilái, bùrú zuòhǎo yǎnqián de shì.',
     tiles: ['与其', '担心未来，', '不如', '做好', '眼前的事'],
     correctHanzi: '与其担心未来，不如做好眼前的事',
   },
   {
-    id: 'sp-hsk5-2',
-    hskLevel: 5,
-    english: 'He would rather spend more time than turn in rough work.',
-    pinyin: 'Tā nìngkě duō huā shíjiān, yě bú jiāo cūcāo de zuòpǐn.',
-    tiles: ['他宁可', '多花时间，', '也不', '交粗糙的', '作品'],
-    correctHanzi: '他宁可多花时间，也不交粗糙的作品',
-  },
-  {
     id: 'sp-hsk5-3',
-    hskLevel: 5,
+    hskLevel: 6,
     english: 'Money is not the only standard for measuring happiness.',
     pinyin: 'Jīnqián búshì héngliáng xìngfú de wéiyī biāozhǔn.',
     tiles: ['金钱', '不是', '衡量幸福的', '唯一', '标准'],
     correctHanzi: '金钱不是衡量幸福的唯一标准',
   },
   {
-    id: 'sp-hsk5-4',
-    hskLevel: 5,
-    english: 'Cultural exchange promotes mutual understanding between nations.',
-    pinyin: 'Wénhuà jiāoliú néng cùjìn guójiā zhījiān de lǐjiě.',
-    tiles: ['文化交流', '能促进', '国家之间', '的', '理解'],
-    correctHanzi: '文化交流能促进国家之间的理解',
-  },
-  {
     id: 'sp-hsk5-5',
-    hskLevel: 5,
+    hskLevel: 6,
     english: 'When examining an issue, we should grasp its essence.',
     pinyin: 'Kàn wèntí yào tòuguò xiànxiàng zhuāzhù shízhì.',
     tiles: ['看问题', '要透过', '表面现象', '抓住', '实质'],
@@ -134,11 +118,19 @@ export const SENTENCE_PUZZLES_ADVANCED: SentencePuzzle[] = [
   },
 
   // ========================
-  // HSK 6 SENTENCE PUZZLES
+  // HSK 7–9 SENTENCE PUZZLES (HSK 3.0 Advanced)
   // ========================
   {
+    id: 'sp-hsk5-2',
+    hskLevel: '7-9',
+    english: 'He would rather spend more time than turn in rough work.',
+    pinyin: 'Tā nìngkě duō huā shíjiān, yě bú jiāo cūcāo de zuòpǐn.',
+    tiles: ['他宁可', '多花时间，', '也不', '交粗糙的', '作品'],
+    correctHanzi: '他宁可多花时间，也不交粗糙的作品',
+  },
+  {
     id: 'sp-hsk6-1',
-    hskLevel: 6,
+    hskLevel: '7-9',
     english: 'Only by advancing step by step can you build a solid foundation.',
     pinyin: 'Wéiyǒu xúnxù-jiànjìn cáinéng dǎláo jīchǔ.',
     tiles: ['唯有', '循序渐进，', '才能', '打牢', '基础'],
@@ -146,7 +138,7 @@ export const SENTENCE_PUZZLES_ADVANCED: SentencePuzzle[] = [
   },
   {
     id: 'sp-hsk6-2',
-    hskLevel: 6,
+    hskLevel: '7-9',
     english: 'Digital technology has endowed the museum with new vitality.',
     pinyin: 'Shùzì jìshù wèi bówùguǎn fùyǔ le xīn de shēngmìnglì.',
     tiles: ['数字技术', '为博物馆', '赋予了', '全新的', '生命力'],
@@ -154,7 +146,7 @@ export const SENTENCE_PUZZLES_ADVANCED: SentencePuzzle[] = [
   },
   {
     id: 'sp-hsk6-3',
-    hskLevel: 6,
+    hskLevel: '7-9',
     english: 'We should view new technology with a dialectical perspective.',
     pinyin: 'Wǒmen yīngdāng yǐ biànzhèng de yǎnguāng kàndài xīn jìshù.',
     tiles: ['我们应当', '以辩证的', '眼光', '看待', '新技术'],
@@ -162,7 +154,7 @@ export const SENTENCE_PUZZLES_ADVANCED: SentencePuzzle[] = [
   },
   {
     id: 'sp-hsk6-4',
-    hskLevel: 6,
+    hskLevel: '7-9',
     english: 'Only by discarding prejudice can we embrace a diverse world.',
     pinyin: 'Wéiyǒu bìngqì piānjiàn, cáinéng rènshi duōyuán shìjiè.',
     tiles: ['唯有', '摒弃偏见，', '才能', '认识', '多元世界'],
@@ -170,11 +162,20 @@ export const SENTENCE_PUZZLES_ADVANCED: SentencePuzzle[] = [
   },
   {
     id: 'sp-hsk6-5',
-    hskLevel: 6,
+    hskLevel: '7-9',
     english: 'Standing atop the Great Wall, a sense of awe arises spontaneously.',
     pinyin: 'Zhàn zài Chángchéng shàng, jìngwèi zhīqíng yóurán-érshēng.',
     tiles: ['站在', '长城之上，', '敬畏之情', '油然而生'],
     correctHanzi: '站在长城之上，敬畏之情油然而生',
+  },
+  // HSK 5 puzzle preserved
+  {
+    id: 'sp-hsk5-4',
+    hskLevel: 5,
+    english: 'Cultural exchange promotes mutual understanding between nations.',
+    pinyin: 'Wénhuà jiāoliú néng cùjìn guójiā zhījiān de lǐjiě.',
+    tiles: ['文化交流', '能促进', '国家之间', '的', '理解'],
+    correctHanzi: '文化交流能促进国家之间的理解',
   },
 ];
 
@@ -308,11 +309,11 @@ export const FILL_BLANK_ITEMS_ADVANCED: FillBlankItem[] = [
   },
 
   // ========================
-  // HSK 5 FILL-IN-THE-BLANK
+  // HSK 6 FILL-IN-THE-BLANK (HSK 3.0)
   // ========================
   {
     id: 'fb-hsk5-1',
-    hskLevel: 5,
+    hskLevel: 6,
     before: '',
     after: '焦虑地担心未来，不如踏实地做好眼前的事情。',
     pinyin: 'Yǔqí jiāolǜ de dānxīn wèilái, bùrú tāshí de zuòhǎo yǎnqián de shìqing.',
@@ -321,18 +322,8 @@ export const FILL_BLANK_ITEMS_ADVANCED: FillBlankItem[] = [
     options: ['与其', '宁可', '既然', '尽管'],
   },
   {
-    id: 'fb-hsk5-2',
-    hskLevel: 5,
-    before: '他',
-    after: '多花一倍时间打磨细节，也不愿交出粗糙的作品。',
-    pinyin: 'Tā nìngkě duō huā yíbèi shíjiān dǎmó xìjié, yě búyuàn jiāochū cūcāo de zuòpǐn.',
-    english: 'He would rather spend twice as long polishing details than submit rough work.',
-    answer: '宁可',
-    options: ['宁可', '与其', '除了', '不仅'],
-  },
-  {
     id: 'fb-hsk5-3',
-    hskLevel: 5,
+    hskLevel: 6,
     before: '科研团队在清洁能源技术上取得了重大',
     after: '。',
     pinyin: 'Kēyán tuánduì zài qīngjié néngyuán jìshù shàng qǔdé le zhòngdà tūpò.',
@@ -342,13 +333,23 @@ export const FILL_BLANK_ITEMS_ADVANCED: FillBlankItem[] = [
   },
   {
     id: 'fb-hsk5-4',
-    hskLevel: 5,
+    hskLevel: 6,
     before: '金钱并不是',
     after: '人生幸福的唯一标准。',
     pinyin: 'Jīnqián bìng bú shì héngliáng rénshēng xìngfú de wéiyī biāozhǔn.',
     english: 'Money is by no means the sole standard for measuring happiness in life.',
     answer: '衡量',
     options: ['衡量', '缓解', '克服', '提倡'],
+  },
+  {
+    id: 'fb-hsk5-6',
+    hskLevel: 6,
+    before: '看问题要透过表面现象，抓住事物的',
+    after: '。',
+    pinyin: 'Kàn wèntí yào tòuguò biǎomiàn xiànxiàng, zhuāzhù shìwù de shízhì.',
+    english: 'When examining an issue, look past surface appearances and grasp its essence.',
+    answer: '实质',
+    options: ['实质', '趋势', '策略', '领域'],
   },
   {
     id: 'fb-hsk5-5',
@@ -360,23 +361,23 @@ export const FILL_BLANK_ITEMS_ADVANCED: FillBlankItem[] = [
     answer: '缓解',
     options: ['缓解', '促进', '体现', '欣赏'],
   },
-  {
-    id: 'fb-hsk5-6',
-    hskLevel: 5,
-    before: '看问题要透过表面现象，抓住事物的',
-    after: '。',
-    pinyin: 'Kàn wèntí yào tòuguò biǎomiàn xiànxiàng, zhuāzhù shìwù de shízhì.',
-    english: 'When examining an issue, look past surface appearances and grasp its essence.',
-    answer: '实质',
-    options: ['实质', '趋势', '策略', '领域'],
-  },
 
   // ========================
-  // HSK 6 FILL-IN-THE-BLANK
+  // HSK 7–9 FILL-IN-THE-BLANK (HSK 3.0 Advanced)
   // ========================
   {
+    id: 'fb-hsk5-2',
+    hskLevel: '7-9',
+    before: '他',
+    after: '多花一倍时间打磨细节，也不愿交出粗糙的作品。',
+    pinyin: 'Tā nìngkě duō huā yíbèi shíjiān dǎmó xìjié, yě búyuàn jiāochū cūcāo de zuòpǐn.',
+    english: 'He would rather spend twice as long polishing details than submit rough work.',
+    answer: '宁可',
+    options: ['宁可', '与其', '除了', '不仅'],
+  },
+  {
     id: 'fb-hsk6-1',
-    hskLevel: 6,
+    hskLevel: '7-9',
     before: '学习汉语切忌急于求成，唯有',
     after: '才能打牢基础。',
     pinyin: 'Xuéxí Hànyǔ qièjì jíyú-qiúchéng, wéiyǒu xúnxù-jiànjìn cáinéng dǎláo jīchǔ.',
@@ -386,7 +387,7 @@ export const FILL_BLANK_ITEMS_ADVANCED: FillBlankItem[] = [
   },
   {
     id: 'fb-hsk6-2',
-    hskLevel: 6,
+    hskLevel: '7-9',
     before: '数字技术为百年博物馆',
     after: '了全新的生命力。',
     pinyin: 'Shùzì jìshù wèi bǎinián bówùguǎn fùyǔ le quánxīn de shēngmìnglì.',
@@ -396,7 +397,7 @@ export const FILL_BLANK_ITEMS_ADVANCED: FillBlankItem[] = [
   },
   {
     id: 'fb-hsk6-3',
-    hskLevel: 6,
+    hskLevel: '7-9',
     before: '长期阅读经典文学，会在',
     after: '中提升人的语感与修养。',
     pinyin: 'Chángqī yuèdú jīngdiǎn wénxué, huì zài qiányí-mòhuà zhōng tíshēng rén de yǔgǎn yǔ xiūyǎng.',
@@ -406,7 +407,7 @@ export const FILL_BLANK_ITEMS_ADVANCED: FillBlankItem[] = [
   },
   {
     id: 'fb-hsk6-4',
-    hskLevel: 6,
+    hskLevel: '7-9',
     before: '盛唐文化之所以璀璨，正因它具备',
     after: '的胸怀。',
     pinyin: 'Shèng Táng wénhuà zhī suǒyǐ cuǐcàn, zhèng yīn tā jùbèi jiānshōu-bìngxù de xiōnghuái.',
@@ -416,7 +417,7 @@ export const FILL_BLANK_ITEMS_ADVANCED: FillBlankItem[] = [
   },
   {
     id: 'fb-hsk6-5',
-    hskLevel: 6,
+    hskLevel: '7-9',
     before: '唯有',
     after: '偏见，才能以开放的心态认识多元的世界。',
     pinyin: 'Wéiyǒu bìngqì piānjiàn, cáinéng yǐ kāifàng de xīntài rènshi duōyuán de shìjiè.',
@@ -426,7 +427,7 @@ export const FILL_BLANK_ITEMS_ADVANCED: FillBlankItem[] = [
   },
   {
     id: 'fb-hsk6-6',
-    hskLevel: 6,
+    hskLevel: '7-9',
     before: '我们应当以',
     after: '的眼光看待人工智能带来的机遇与风险。',
     pinyin: 'Wǒmen yīngdāng yǐ biànzhèng de yǎnguāng kàndài réngōng zhìnéng dàilái de jīyù yǔ fēngxiǎn.',

@@ -72,7 +72,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ activeView, onSelectView }) =>
               </span>
             </div>
             <div className="text-[11px] font-semibold text-[#57534E] dark:text-[#A8A29E] tracking-wide">
-              HSK 3.0 · Level 1 – 6
+              HSK 3.0 · Levels 1–9
             </div>
           </div>
         </button>

@@ -12,6 +12,7 @@ const HSK_OPTIONS: Array<{ value: HskFilter; label: string; shortLabel: string }
   { value: 4, label: 'HSK 4', shortLabel: '4' },
   { value: 5, label: 'HSK 5', shortLabel: '5' },
   { value: 6, label: 'HSK 6', shortLabel: '6' },
+  { value: '7-9', label: 'HSK 7–9', shortLabel: '7–9' },
 ];
 
 export const TopBar: React.FC = () => {

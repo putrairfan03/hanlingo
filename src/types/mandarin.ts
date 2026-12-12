@@ -1,4 +1,4 @@
-export type HskLevel = 1 | 2 | 3 | 4 | 5 | 6;
+export type HskLevel = 1 | 2 | 3 | 4 | 5 | 6 | '7-9';
 
 export type HskFilter = 'all' | HskLevel;
 
@@ -31,6 +31,7 @@ export type VocabTopic =
 export interface VocabWord {
   id: string;
   hanzi: string;
+  traditional?: string;
   pinyin: string;
   pinyinPlain: string;
   meaning: string;
@@ -38,6 +39,7 @@ export interface VocabWord {
   hskLevel: HskLevel;
   topic: VocabTopic;
   isMustWrite: boolean;
+  isOfficialLexicon?: boolean;
   example: {
     hanzi: string;
     pinyin: string;

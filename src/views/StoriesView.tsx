@@ -15,7 +15,7 @@ import { useApp } from '../context/AppContext';
 import { GRADED_STORIES } from '../data/stories';
 import { GradedStory, StoryToken } from '../types/mandarin';
 import { speechEngine } from '../utils/speechEngine';
-import { getHskBadgeClass } from '../utils/hskMeta';
+import { formatHskLabel, getHskBadgeClass } from '../utils/hskMeta';
 import { TonePinyin } from '../components/common/TonePinyin';
 
 export const StoriesView: React.FC = () => {
@@ -78,7 +78,7 @@ export const StoriesView: React.FC = () => {
             Graded Short Stories <span className="font-display font-normal text-[#D6453A]">分级故事</span>
           </h1>
           <p className="text-sm text-[#57534E] dark:text-[#A8A29E] mt-1">
-            {GRADED_STORIES.length} authentic HSK 1–6 graded stories &amp; essays with tap-to-define popovers and soulful narration.
+            {GRADED_STORIES.length} authentic HSK 3.0 (Levels 1–9) graded stories &amp; essays with tap-to-define popovers and soulful narration.
           </p>
         </div>
 
@@ -100,7 +100,7 @@ export const StoriesView: React.FC = () => {
                         story.hskLevel
                       )}`}
                     >
-                      HSK {story.hskLevel}
+                      {formatHskLabel(story.hskLevel)}
                     </span>
                     <div className="flex items-center gap-2 text-[11px] font-semibold text-[#78716C] dark:text-[#A8A29E]">
                       <span className="inline-flex items-center gap-1">
@@ -211,7 +211,7 @@ export const StoriesView: React.FC = () => {
               activeStory.hskLevel
             )}`}
           >
-            HSK {activeStory.hskLevel} · {activeStory.topic}
+            {formatHskLabel(activeStory.hskLevel)} · {activeStory.topic}
           </span>
           <h1 className="font-hanzi text-2xl sm:text-3xl font-bold text-[#1C1917] dark:text-[#F5F2EB]">
             {activeStory.title}

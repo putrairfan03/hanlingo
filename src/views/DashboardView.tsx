@@ -208,7 +208,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ onNavigate }) => {
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
                 <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#2A7B6F]/10 text-[#2A7B6F] dark:text-[#34D399] text-[11px] font-bold mb-2">
-                  Complete HSK 1–6 Curriculum · A1 to C2 Mastery
+                  Official HSK 3.0 (2025/2026) · Elementary 1–3 · Intermediate 4–6 · Advanced 7–9
                 </div>
                 <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#1C1917] dark:text-[#F5F2EB]">
                   Welcome to <span className="text-[#D6453A] dark:text-[#F87171]">HànLingo</span>{' '}
@@ -217,7 +217,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ onNavigate }) => {
                   </span>
                 </h1>
                 <p className="text-sm text-[#57534E] dark:text-[#A8A29E] mt-1">
-                  Progress from HSK 1 basics all the way to HSK 6 idioms, graded essays, and essential Hanzi strokes.
+                  Aligned with the revised HSK 3.0 syllabus (10,898 official words across Levels 1–9) plus curated stories, drills, and Tian Zi Ge writing.
                 </p>
               </div>
 
@@ -267,29 +267,28 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ onNavigate }) => {
               </div>
             </div>
 
-            {/* HSK 1–6 Mastery Bars (click any level to filter & explore) */}
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+            {/* HSK 3.0 Levels 1–9 Mastery Bars (click any level to filter & explore) */}
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2">
               {hskStats.map(({ meta, learned, total, pct }) => {
                 const isSelected = state.hskFilter === meta.level;
                 return (
                   <button
-                    key={meta.level}
+                    key={String(meta.level)}
                     type="button"
                     onClick={() => {
                       setHskFilter(meta.level);
                       onNavigate('vocab');
                     }}
-                    className={`text-left p-3 rounded-2xl border transition-all cursor-pointer ${
+                    className={`text-left p-2.5 rounded-2xl border transition-all cursor-pointer ${
                       isSelected
                         ? 'bg-white dark:bg-[#23232C] border-[#D6453A]/60 shadow-xs'
                         : 'bg-[#FAF7F2] dark:bg-[#141418] border-[#E7E2D8] dark:border-[#2E2E38] hover:border-[#D6453A]/45'
                     }`}
-                    title={`Filter and explore ${meta.label} (${meta.stage} · ${meta.cefr})`}
+                    title={`${meta.label} (${meta.band} · Official target: ${meta.officialCumulativeWords.toLocaleString()} cumulative words)`}
                   >
-                    <div className="flex items-center justify-between text-[11px] mb-1.5 gap-1">
+                    <div className="flex items-center justify-between text-[11px] mb-1 gap-1">
                       <span className="font-extrabold text-[#1C1917] dark:text-[#F5F2EB] truncate">
-                        {meta.label}{' '}
-                        <span className="font-hanzi font-normal opacity-70">{meta.zh}</span>
+                        {meta.label}
                       </span>
                       <span className={`font-bold tabular-nums shrink-0 ${meta.textClass}`}>
                         {learned}/{total}
@@ -300,6 +299,12 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ onNavigate }) => {
                         className={`h-full rounded-full transition-all duration-500 ${meta.barClass}`}
                         style={{ width: `${pct}%` }}
                       />
+                    </div>
+                    <div className="mt-1 flex items-center justify-between text-[9px] font-semibold text-[#78716C] dark:text-[#A8A29E]">
+                      <span>{meta.band}</span>
+                      <span className="tabular-nums">
+                        {meta.officialCumulativeWords.toLocaleString()}w
+                      </span>
                     </div>
                   </button>
                 );
