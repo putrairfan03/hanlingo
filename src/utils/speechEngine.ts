@@ -356,12 +356,14 @@ class ExpressiveSpeechEngine {
   /**
    * Narrates an entire multi-paragraph story with live paragraph highlight sync.
    */
-  public speakStory(paragraphs: string[], onComplete?: () => void) {
+  public speakStory(paragraphs: string[], onComplete?: () => void, options?: { slow?: boolean }) {
     if (!paragraphs.length || !this.isSupported()) return;
 
     this.stop();
     const token = ++this.playbackToken;
-    const baseRate = this.prefs.rate;
+    const baseRate = options?.slow
+      ? Math.max(0.65, this.prefs.rate - 0.2)
+      : this.prefs.rate;
     const useSoulful = this.prefs.soulfulMode;
     const pauseBetweenParagraphs = useSoulful ? 420 : 180;
 

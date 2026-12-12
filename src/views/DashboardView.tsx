@@ -21,6 +21,7 @@ import { speechEngine } from '../utils/speechEngine';
 import { MascotImage } from '../components/common/MascotImage';
 import { TonePinyin } from '../components/common/TonePinyin';
 import { DailyMixModal } from '../components/common/DailyMixModal';
+import { AchievementsCard } from '../components/common/AchievementsCard';
 import { HSK_LEVELS, HSK_LEVEL_META } from '../utils/hskMeta';
 
 interface DashboardViewProps {
@@ -458,6 +459,8 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ onNavigate }) => {
           })}
         </div>
       </section>
+
+      <AchievementsCard state={state} />
 
       <DailyMixModal open={mixOpen} onClose={() => setMixOpen(false)} />
     </div>

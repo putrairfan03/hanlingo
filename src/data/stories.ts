@@ -1,5 +1,6 @@
 import { GradedStory } from '../types/mandarin';
 import { GRADED_STORIES_ADVANCED } from './storiesAdvanced';
+import { GRADED_STORIES_BONUS } from './storiesBonus';
 
 const punc = (ch: string) => ({ hanzi: ch, pinyin: '', english: '', isPunctuation: true });
 
@@ -646,7 +647,18 @@ const GRADED_STORIES_BASE: GradedStory[] = [
   },
 ];
 
+const LEVEL_ORDER: Record<string, number> = {
+  '1': 1,
+  '2': 2,
+  '3': 3,
+  '4': 4,
+  '5': 5,
+  '6': 6,
+  '7-9': 7,
+};
+
 export const GRADED_STORIES: GradedStory[] = [
   ...GRADED_STORIES_BASE,
   ...GRADED_STORIES_ADVANCED,
-];
+  ...GRADED_STORIES_BONUS,
+].sort((a, b) => (LEVEL_ORDER[String(a.hskLevel)] ?? 99) - (LEVEL_ORDER[String(b.hskLevel)] ?? 99));

@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import {
   ArrowLeft,
   CheckCircle2,
+  Flame,
   Gamepad2,
   Grid2x2,
   Heart,
@@ -10,6 +11,7 @@ import {
   Puzzle,
   RotateCcw,
   Sparkles,
+  Timer,
   Trophy,
   Volume2,
   Zap,
@@ -21,7 +23,7 @@ import { VocabWord } from '../types/mandarin';
 import { speechEngine } from '../utils/speechEngine';
 import { TonePinyin } from '../components/common/TonePinyin';
 
-type MiniGame = null | 'memory' | 'sentence' | 'falling';
+type MiniGame = null | 'memory' | 'sentence' | 'falling' | 'sprint';
 
 // ======================================================
 // MINI-GAME 1: HANZI MEMORY MATCH
@@ -628,6 +630,244 @@ const FallingWordsArcade: React.FC<{ onBack: () => void }> = ({ onBack }) => {
 };
 
 // ======================================================
+// MINI-GAME 4: 60-SECOND LIGHTNING SPRINT (限时冲刺)
+// ======================================================
+const SPRINT_STORAGE_KEY = 'hanlingo_sprint_best_v1';
+
+const LightningSprintGame: React.FC<{ onBack: () => void }> = ({ onBack }) => {
+  const { state, addXp } = useApp();
+  const [running, setRunning] = useState(false);
+  const [finished, setFinished] = useState(false);
+  const [timeLeft, setTimeLeft] = useState(60);
+  const [score, setScore] = useState(0);
+  const [combo, setCombo] = useState(0);
+  const [maxCombo, setMaxCombo] = useState(0);
+  const [bestScore, setBestScore] = useState<number>(() => {
+    try {
+      return Number(localStorage.getItem(SPRINT_STORAGE_KEY) || 0);
+    } catch {
+      return 0;
+    }
+  });
+  const [target, setTarget] = useState<VocabWord | null>(null);
+  const [choices, setChoices] = useState<VocabWord[]>([]);
+  const [flash, setFlash] = useState<'correct' | 'wrong' | null>(null);
+
+  const pool = useMemo(
+    () =>
+      VOCABULARY.filter((w) =>
+        state.hskFilter === 'all' ? true : w.hskLevel === state.hskFilter
+      ),
+    [state.hskFilter]
+  );
+
+  const nextRound = useCallback(() => {
+    const src = pool.length >= 4 ? pool : VOCABULARY;
+    const picked = src[Math.floor(Math.random() * src.length)];
+    const distractors = src
+      .filter((w) => w.id !== picked.id)
+      .sort(() => Math.random() - 0.5)
+      .slice(0, 3);
+    setTarget(picked);
+    setChoices([picked, ...distractors].sort(() => Math.random() - 0.5));
+  }, [pool]);
+
+  const startSprint = () => {
+    setScore(0);
+    setCombo(0);
+    setMaxCombo(0);
+    setTimeLeft(60);
+    setFinished(false);
+    setFlash(null);
+    setRunning(true);
+    nextRound();
+  };
+
+  useEffect(() => {
+    if (!running) return;
+    const timer = setInterval(() => {
+      setTimeLeft((t) => {
+        if (t <= 1) {
+          clearInterval(timer);
+          setRunning(false);
+          setFinished(true);
+          return 0;
+        }
+        return t - 1;
+      });
+    }, 1000);
+    return () => clearInterval(timer);
+  }, [running]);
+
+  useEffect(() => {
+    if (!finished) return;
+    if (score > 0) {
+      addXp(Math.min(60, Math.max(10, Math.round(score / 6))));
+    }
+    if (score > bestScore) {
+      setBestScore(score);
+      try {
+        localStorage.setItem(SPRINT_STORAGE_KEY, String(score));
+      } catch {
+        // ignore storage error
+      }
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [finished]);
+
+  const handleAnswer = (opt: VocabWord) => {
+    if (!running || !target) return;
+    if (opt.id === target.id) {
+      const nextCombo = combo + 1;
+      const mult = nextCombo >= 8 ? 3 : nextCombo >= 4 ? 2 : 1;
+      setCombo(nextCombo);
+      setMaxCombo((m) => Math.max(m, nextCombo));
+      setScore((s) => s + 10 * mult);
+      setFlash('correct');
+      speechEngine.speak(target.hanzi);
+      setTimeout(() => setFlash(null), 180);
+      nextRound();
+    } else {
+      setCombo(0);
+      setFlash('wrong');
+      setTimeout(() => setFlash(null), 260);
+    }
+  };
+
+  const feverMult = combo >= 8 ? 3 : combo >= 4 ? 2 : 1;
+
+  return (
+    <div className="max-w-2xl mx-auto space-y-5 pb-8">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <button
+          type="button"
+          onClick={() => {
+            setRunning(false);
+            onBack();
+          }}
+          className="inline-flex items-center gap-1.5 text-xs font-bold text-[#57534E] dark:text-[#A8A29E] hover:text-[#D6453A] cursor-pointer"
+        >
+          <ArrowLeft className="w-4 h-4" /> Games Hub
+        </button>
+
+        <div className="flex items-center gap-2.5 text-xs font-bold tabular-nums">
+          <span
+            className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border ${
+              timeLeft <= 10 && running
+                ? 'border-[#D6453A] bg-[#D6453A]/15 text-[#D6453A] animate-pulse'
+                : 'border-[#E7E2D8] dark:border-[#2E2E38] bg-white dark:bg-[#1E1E24]'
+            }`}
+          >
+            <Timer className="w-3.5 h-3.5" /> {timeLeft}s
+          </span>
+          <span className="px-3 py-1.5 rounded-xl bg-white dark:bg-[#1E1E24] border border-[#E7E2D8] dark:border-[#2E2E38]">
+            Score: {score}
+          </span>
+          <span className="px-3 py-1.5 rounded-xl bg-[#D99B26]/15 text-[#B4780E] dark:text-[#FBBF24]">
+            Best: {bestScore}
+          </span>
+        </div>
+      </div>
+
+      <div
+        className={`rounded-3xl border-2 p-7 sm:p-9 text-center transition-colors shadow-xs ${
+          flash === 'correct'
+            ? 'border-[#2A7B6F] bg-[#2A7B6F]/10'
+            : flash === 'wrong'
+            ? 'border-[#D6453A] bg-[#D6453A]/10'
+            : 'border-[#E7E2D8] dark:border-[#2E2E38] bg-white dark:bg-[#1E1E24]'
+        }`}
+      >
+        {!running && !finished ? (
+          <div className="space-y-4 py-4">
+            <div className="w-14 h-14 mx-auto rounded-2xl bg-[#D99B26]/15 text-[#B4780E] dark:text-[#FBBF24] flex items-center justify-center">
+              <Flame className="w-7 h-7 fill-current" />
+            </div>
+            <div>
+              <h2 className="text-xl font-extrabold text-[#1C1917] dark:text-[#F5F2EB]">
+                60-Second Lightning Sprint <span className="font-hanzi text-[#D6453A]">限时冲刺</span>
+              </h2>
+              <p className="text-xs text-[#57534E] dark:text-[#A8A29E] mt-1 max-w-sm mx-auto">
+                Match as many Hanzi as you can in 60 seconds! Build a 4+ streak for 2x and 8+ streak for 3x Fever points!
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={startSprint}
+              className="inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-[#D6453A] hover:bg-[#B7352B] text-white font-bold text-sm shadow-md cursor-pointer"
+            >
+              <Play className="w-4 h-4 fill-current" /> Start 60s Sprint
+            </button>
+          </div>
+        ) : finished ? (
+          <div className="space-y-4 py-4">
+            <Trophy className="w-11 h-11 text-[#D99B26] mx-auto" />
+            <div>
+              <h2 className="text-2xl font-extrabold text-[#1C1917] dark:text-[#F5F2EB]">
+                Time’s Up! Final Score: {score}
+              </h2>
+              <p className="text-xs text-[#57534E] dark:text-[#A8A29E] mt-1">
+                Max Combo: {maxCombo} · Personal Best: {bestScore}
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={startSprint}
+              className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-[#2A7B6F] hover:bg-[#1F6056] text-white font-bold text-sm cursor-pointer"
+            >
+              <RotateCcw className="w-4 h-4" /> Sprint Again
+            </button>
+          </div>
+        ) : (
+          target && (
+            <div className="space-y-5">
+              <div className="flex items-center justify-center gap-2">
+                {combo >= 2 && (
+                  <span
+                    className={`inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-extrabold ${
+                      feverMult === 3
+                        ? 'bg-[#D6453A] text-white'
+                        : feverMult === 2
+                        ? 'bg-[#D99B26]/20 text-[#B4780E] dark:text-[#FBBF24]'
+                        : 'bg-[#2A7B6F]/15 text-[#2A7B6F] dark:text-[#34D399]'
+                    }`}
+                  >
+                    <Flame className="w-3.5 h-3.5 fill-current" />
+                    {combo} Combo {feverMult > 1 ? `· ${feverMult}x FEVER!` : ''}
+                  </span>
+                )}
+              </div>
+
+              <div>
+                <div className="font-hanzi text-5xl sm:text-6xl font-bold text-[#1C1917] dark:text-[#F5F2EB]">
+                  {target.hanzi}
+                </div>
+                <div className="mt-2">
+                  <TonePinyin pinyin={target.pinyin} className="text-base font-bold" />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2">
+                {choices.map((opt) => (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    onClick={() => handleAnswer(opt)}
+                    className="p-4 rounded-2xl border-2 border-[#E7E2D8] dark:border-[#2E2E38] bg-[#FAF7F2] dark:bg-[#141418] hover:border-[#2A7B6F] active:scale-[0.98] font-bold text-sm text-[#1C1917] dark:text-[#F5F2EB] transition-all cursor-pointer"
+                  >
+                    {opt.meaning.split(';')[0]}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )
+        )}
+      </div>
+    </div>
+  );
+};
+
+// ======================================================
 // GAMES HUB ROUTER
 // ======================================================
 export const GamesHubView: React.FC = () => {
@@ -637,6 +877,7 @@ export const GamesHubView: React.FC = () => {
   if (activeGame === 'memory') return <MemoryMatchGame onBack={() => setActiveGame(null)} />;
   if (activeGame === 'sentence') return <SentenceBuilderGame onBack={() => setActiveGame(null)} />;
   if (activeGame === 'falling') return <FallingWordsArcade onBack={() => setActiveGame(null)} />;
+  if (activeGame === 'sprint') return <LightningSprintGame onBack={() => setActiveGame(null)} />;
 
   const games: Array<{
     id: Exclude<MiniGame, null>;
@@ -674,13 +915,22 @@ export const GamesHubView: React.FC = () => {
       icon: Zap,
       accent: 'text-[#B4780E] bg-[#D99B26]/15 dark:text-[#FBBF24]',
     },
+    {
+      id: 'sprint',
+      title: '60s Lightning Sprint',
+      zh: '限时冲刺',
+      desc: 'Beat the 60-second clock! Chain streaks to ignite 2x & 3x Fever multipliers with live 小乐 audio.',
+      badge: 'Fever Combos · +XP',
+      icon: Flame,
+      accent: 'text-[#BE185D] bg-[#BE185D]/12 dark:text-[#F472B6]',
+    },
   ];
 
   return (
     <div className="space-y-6 pb-8">
       <div>
         <div className="text-xs font-bold uppercase tracking-wider text-[#2A7B6F] dark:text-[#34D399]">
-          3 Playable Mandarin Mini-Games
+          4 Playable Mandarin Mini-Games
         </div>
         <h1 className="text-2xl sm:text-3xl font-extrabold text-[#1C1917] dark:text-[#F5F2EB] mt-0.5">
           Games Hub <span className="font-display font-normal text-[#D6453A]">趣味游戏</span>
@@ -690,7 +940,7 @@ export const GamesHubView: React.FC = () => {
         </p>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
         {games.map((g) => {
           const Icon = g.icon;
           return (

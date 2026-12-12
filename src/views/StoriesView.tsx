@@ -7,6 +7,8 @@ import {
   Clock,
   Languages,
   Play,
+  Snail,
+  Sparkles,
   Square,
   Volume2,
   X,
@@ -43,7 +45,7 @@ export const StoriesView: React.FC = () => {
     setCheckedQuiz(false);
   };
 
-  const handleListenFullStory = () => {
+  const handleListenFullStory = (slow = false) => {
     if (!activeStory) return;
     if (speechStatus.isSpeaking && speechStatus.activeParagraphIndex !== null) {
       speechEngine.stop();
@@ -52,7 +54,7 @@ export const StoriesView: React.FC = () => {
     const paragraphTexts = activeStory.paragraphs.map((p) =>
       p.tokens.map((t) => t.hanzi).join('')
     );
-    speechEngine.speakStory(paragraphTexts);
+    speechEngine.speakStory(paragraphTexts, undefined, { slow });
   };
 
   const handleGradeComprehension = () => {
@@ -183,7 +185,7 @@ export const StoriesView: React.FC = () => {
 
           <button
             type="button"
-            onClick={handleListenFullStory}
+            onClick={() => handleListenFullStory(false)}
             className={`inline-flex items-center gap-1.5 px-4 py-1.5 rounded-xl font-bold text-xs text-white transition-all cursor-pointer shadow-xs ${
               isNarratingThisStory
                 ? 'bg-[#1C1917] dark:bg-[#D6453A]'
@@ -200,6 +202,17 @@ export const StoriesView: React.FC = () => {
               </>
             )}
           </button>
+
+          {!isNarratingThisStory && (
+            <button
+              type="button"
+              onClick={() => handleListenFullStory(true)}
+              title="Slow shadow-reading narration"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-[#2A7B6F]/40 bg-[#2A7B6F]/10 hover:bg-[#2A7B6F] text-[#2A7B6F] hover:text-white dark:text-[#34D399] dark:hover:text-white text-xs font-bold transition-colors cursor-pointer"
+            >
+              <Snail className="w-3.5 h-3.5" /> Slow Read
+            </button>
+          )}
         </div>
       </div>
 
@@ -300,6 +313,25 @@ export const StoriesView: React.FC = () => {
           })}
         </div>
       </article>
+
+      {/* Cultural & Grammar Spotlight */}
+      {activeStory.culturalNote && (
+        <section className="rounded-3xl border border-[#D99B26]/35 bg-gradient-to-br from-[#FFF9EE] via-[#FAF7F2] to-[#FFF4EC] dark:from-[#26211A] dark:via-[#1E1E24] dark:to-[#241D1D] p-5 sm:p-6 shadow-xs">
+          <div className="flex items-start gap-3">
+            <div className="w-9 h-9 rounded-xl bg-[#D99B26]/18 text-[#B4780E] dark:text-[#FBBF24] flex items-center justify-center shrink-0 mt-0.5">
+              <Sparkles className="w-4 h-4" />
+            </div>
+            <div>
+              <h2 className="text-sm font-extrabold text-[#1C1917] dark:text-[#F5F2EB]">
+                {activeStory.culturalNote.title}
+              </h2>
+              <p className="text-xs sm:text-sm text-[#57534E] dark:text-[#D6D3CD] mt-1 leading-relaxed">
+                {activeStory.culturalNote.body}
+              </p>
+            </div>
+          </div>
+        </section>
+      )}
 
       {/* Floating Word Popover Card */}
       <AnimatePresence>

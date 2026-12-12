@@ -85,6 +85,10 @@ export interface GradedStory {
   topic: string;
   readTimeMin: number;
   summary: string;
+  culturalNote?: {
+    title: string;
+    body: string;
+  };
   paragraphs: StoryParagraph[];
   questions: StoryQuestion[];
 }
